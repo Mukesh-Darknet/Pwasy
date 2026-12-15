@@ -1,0 +1,2374 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pawlive Smart NGO – 3D Exhibition Model</title>
+<meta name="description" content="Interactive 3D preview of the Pawlive Smart NGO exhibition model: a 120 x 80 cm board with an MDF NGO building, V-shaped solar roof, ice-cream-stick boundary, rescue van and the Click to Help scene.">
+<meta name="theme-color" content="#0b2a4a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%231aa6b7'/%3E%3Cg fill='%23fff'%3E%3Cellipse cx='32' cy='41' rx='11' ry='9'/%3E%3Cellipse cx='17' cy='29' rx='4.6' ry='6'/%3E%3Cellipse cx='27' cy='19' rx='4.6' ry='6.2'/%3E%3Cellipse cx='37' cy='19' rx='4.6' ry='6.2'/%3E%3Cellipse cx='47' cy='29' rx='4.6' ry='6'/%3E%3C/g%3E%3C/svg%3E" type="image/svg+xml">
+<style>
+  :root {
+    --navy: #0b2a4a;
+    --navy-deep: #071c33;
+    --teal: #1aa6b7;
+    --teal-dark: #128290;
+    --teal-soft: #e6f6f8;
+    --orange: #e87a24;
+    --orange-soft: #fdf0e4;
+    --green: #1d8a56;
+    --green-soft: #e6f5ed;
+    --red: #d63638;
+    --red-soft: #fdeaea;
+    --bg: #f6f8fa;
+    --surface: #ffffff;
+    --ink: #162436;
+    --muted: #536478;
+    --border: #dce4ed;
+    --radius: 14px;
+    --shadow: 0 10px 28px rgba(11, 42, 74, 0.08);
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; font-family: var(--font); color: var(--ink); background: var(--bg); line-height: 1.6; }
+  body { margin: 0; overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+
+  .skip {
+    position: absolute; left: -9999px; top: 8px; background: var(--navy); color: #fff;
+    padding: 10px 16px; border-radius: 8px; z-index: 1000; font-weight: 600; text-decoration: none;
+  }
+  .skip:focus { left: 12px; }
+
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 0 20px; }
+
+  /* Header */
+  .site-header {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(11, 42, 74, 0.96); backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(255,255,255,0.1); color: #fff;
+  }
+  .site-header .wrap {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 16px; min-height: 62px; flex-wrap: wrap; padding-top: 8px; padding-bottom: 8px;
+  }
+  .brand {
+    display: inline-flex; align-items: center; gap: 10px;
+    color: #fff; text-decoration: none; font-weight: 800; font-size: 1.15rem; letter-spacing: -0.01em;
+  }
+  .brand svg { width: 32px; height: 32px; flex-shrink: 0; }
+  .brand small {
+    font-weight: 500; font-size: 0.78rem; color: #9ad8e0;
+    background: rgba(255,255,255,0.1); padding: 2px 8px; border-radius: 999px;
+  }
+  .nav { display: flex; gap: 6px; flex-wrap: wrap; }
+  .nav a {
+    color: rgba(255,255,255,0.86); text-decoration: none; font-size: 0.86rem; font-weight: 500;
+    padding: 6px 10px; border-radius: 8px; transition: background 0.15s, color 0.15s;
+  }
+  .nav a:hover { background: rgba(255,255,255,0.12); color: #fff; }
+
+  /* Hero */
+  .hero {
+    background: linear-gradient(155deg, var(--navy) 0%, #123e6b 65%, #165e78 100%);
+    color: #fff; padding: 38px 0 46px;
+  }
+  .hero h1 { margin: 0 0 12px; font-size: clamp(1.75rem, 3.5vw, 2.55rem); line-height: 1.15; letter-spacing: -0.02em; }
+  .hero p { margin: 0 0 18px; max-width: 74ch; color: #dcebf5; font-size: 1.03rem; }
+  .badges { display: flex; flex-wrap: wrap; gap: 8px; }
+  .badge {
+    font-size: 0.8rem; font-weight: 600; padding: 5px 12px; border-radius: 999px;
+    background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.18); color: #fff;
+  }
+  .badge.o { background: var(--orange); border-color: var(--orange); color: #fff; }
+
+  /* 3D Viewer Stage */
+  .viewer-wrap { margin-top: -24px; position: relative; z-index: 10; }
+  .stage {
+    position: relative; width: 100%; height: clamp(460px, 68vh, 720px);
+    background: #142234; border-radius: 18px; overflow: hidden;
+    box-shadow: 0 20px 50px rgba(7, 28, 51, 0.25); border: 1px solid rgba(255,255,255,0.15);
+    user-select: none; -webkit-user-select: none;
+  }
+  .stage:fullscreen { border-radius: 0; height: 100vh; }
+  #gl { display: block; width: 100%; height: 100%; outline: none; cursor: grab; touch-action: none; }
+  #gl:active { cursor: grabbing; }
+
+  /* Loader */
+  .loader {
+    position: absolute; inset: 0; background: #0e1d2f; color: #fff;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+    z-index: 40; transition: opacity 0.35s ease;
+  }
+  .loader.done { opacity: 0; pointer-events: none; }
+  .spin {
+    width: 38px; height: 38px; border: 3px solid rgba(255,255,255,0.2);
+    border-top-color: var(--teal); border-radius: 50%; animation: spin 0.85s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Camera Views Toolbar */
+  .views {
+    position: absolute; top: 14px; left: 14px; right: 130px; z-index: 20;
+    display: flex; flex-wrap: wrap; gap: 6px; pointer-events: none;
+  }
+  .view-btn {
+    pointer-events: auto; border: 1px solid rgba(255,255,255,0.22);
+    background: rgba(11, 42, 74, 0.78); backdrop-filter: blur(8px);
+    color: #fff; font-size: 0.79rem; font-weight: 600; padding: 6px 11px;
+    border-radius: 999px; cursor: pointer; transition: all 0.15s;
+  }
+  .view-btn:hover { background: rgba(26, 166, 183, 0.85); border-color: var(--teal); }
+  .view-btn[aria-pressed="true"] { background: var(--teal); border-color: #fff; color: #052036; }
+
+  /* Controls Toggle & Panel */
+  .panel-toggle {
+    position: absolute; top: 14px; right: 14px; z-index: 25;
+    background: rgba(11, 42, 74, 0.88); backdrop-filter: blur(8px);
+    color: #fff; border: 1px solid rgba(255,255,255,0.25); border-radius: 999px;
+    padding: 7px 14px; font-size: 0.82rem; font-weight: 700; cursor: pointer;
+  }
+  .panel-toggle:hover { background: var(--teal); color: #052036; }
+
+  .panel {
+    position: absolute; top: 54px; right: 14px; z-index: 24; width: 248px;
+    background: rgba(11, 34, 60, 0.92); backdrop-filter: blur(12px);
+    color: #f0f6fc; border: 1px solid rgba(255,255,255,0.18); border-radius: 14px;
+    padding: 14px; box-shadow: 0 12px 32px rgba(0,0,0,0.35);
+    display: none; max-height: calc(100% - 120px); overflow-y: auto;
+  }
+  .panel.open { display: block; }
+  .panel h4 {
+    margin: 10px 0 6px; font-size: 0.74rem; text-transform: uppercase;
+    letter-spacing: 0.06em; color: #8ecae6;
+  }
+  .panel h4:first-child { margin-top: 0; }
+  .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-bottom: 8px; }
+  .seg button {
+    background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.16);
+    color: #fff; padding: 5px 4px; border-radius: 7px; font-size: 0.76rem; font-weight: 600; cursor: pointer;
+  }
+  .seg button[aria-pressed="true"] { background: var(--teal); color: #062138; border-color: var(--teal); }
+  .sw {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    font-size: 0.82rem; padding: 5px 0; cursor: pointer;
+  }
+  .sw input { accent-color: var(--teal); width: 16px; height: 16px; cursor: pointer; }
+
+  /* Hotspots Overlay */
+  .hotspots { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 15; }
+  .pin {
+    position: absolute; transform: translate(-50%, -50%); pointer-events: auto;
+    min-width: 26px; height: 26px; padding: 0 7px; border-radius: 999px;
+    background: var(--navy); color: #fff; border: 2px solid #fff;
+    font-size: 0.75rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+    transition: transform 0.15s, background 0.15s, opacity 0.15s;
+    white-space: nowrap;
+  }
+  .pin:hover, .pin.active { background: var(--orange); transform: translate(-50%, -50%) scale(1.14); z-index: 18; }
+  .pin .lbl { display: none; font-weight: 600; font-size: 0.73rem; }
+  .hotspots.show-labels .pin .lbl { display: inline; }
+  .pin.dim-pin {
+    background: rgba(26, 166, 183, 0.92); color: #052036; border-color: #fff;
+    font-size: 0.7rem; height: 22px; border-radius: 6px; pointer-events: none;
+  }
+
+  /* POI Info Card */
+  .poi {
+    position: absolute; left: 14px; bottom: 64px; z-index: 23;
+    width: min(350px, calc(100% - 28px));
+    background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(10px);
+    color: var(--ink); border-radius: 14px; padding: 14px 16px;
+    box-shadow: 0 14px 34px rgba(7, 28, 51, 0.28); border: 1px solid var(--border);
+  }
+  .poi header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+  .poi h3 { margin: 0; font-size: 0.98rem; display: flex; align-items: center; gap: 7px; color: var(--navy); }
+  .poi h3 span {
+    background: var(--orange); color: #fff; width: 22px; height: 22px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center; font-size: 0.76rem;
+  }
+  .poi button {
+    background: #eef2f6; border: none; width: 26px; height: 26px; border-radius: 50%;
+    font-size: 1rem; cursor: pointer; color: var(--navy); font-weight: 700;
+  }
+  .poi p { margin: 0; font-size: 0.85rem; color: #33465b; line-height: 1.45; }
+
+  /* Demo Storyboard Card */
+  .demo {
+    position: absolute; left: 14px; bottom: 64px; z-index: 26;
+    width: min(410px, calc(100% - 28px));
+    background: rgba(11, 34, 60, 0.95); backdrop-filter: blur(12px);
+    color: #fff; border-radius: 14px; padding: 14px 16px;
+    border: 1px solid rgba(255,255,255,0.2); box-shadow: 0 16px 40px rgba(0,0,0,0.45);
+  }
+  .demo header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 0.86rem; color: #8ecae6; }
+  .demo header button {
+    background: rgba(255,255,255,0.14); border: none; color: #fff;
+    width: 26px; height: 26px; border-radius: 50%; cursor: pointer; font-size: 1rem;
+  }
+  .demo .row { display: grid; grid-template-columns: 92px 1fr; gap: 12px; align-items: center; margin-bottom: 10px; }
+  .phone {
+    background: #071626; border: 2px solid #3c5a78; border-radius: 14px; padding: 6px;
+    height: 112px; display: flex; flex-direction: column;
+  }
+  .phone .scr {
+    background: #102a45; border-radius: 9px; flex: 1; padding: 6px;
+    display: flex; flex-direction: column; justify-content: space-between; text-align: center;
+  }
+  .phone b { font-size: 0.68rem; color: var(--teal); letter-spacing: 0.03em; }
+  .phone span { font-size: 0.68rem; line-height: 1.2; color: #e6f1fa; font-weight: 600; }
+  .urg {
+    font-style: normal; font-size: 0.6rem; font-weight: 800; padding: 2px 5px;
+    border-radius: 5px; display: inline-block; letter-spacing: 0.04em;
+  }
+  .urg.none { background: rgba(255,255,255,0.14); color: #b7cadc; }
+  .urg.scan { background: var(--teal); color: #052036; }
+  .urg.high { background: var(--red); color: #fff; }
+  .urg.ok { background: var(--green); color: #fff; }
+  .demo h4 { margin: 0 0 4px; font-size: 0.96rem; color: #fff; }
+  .demo p { margin: 0; font-size: 0.81rem; color: #d3e3f2; line-height: 1.4; }
+  .demo ol {
+    display: flex; flex-wrap: wrap; gap: 4px; list-style: none; padding: 0; margin: 8px 0;
+  }
+  .demo ol li {
+    font-size: 0.68rem; padding: 2px 7px; border-radius: 999px;
+    background: rgba(255,255,255,0.1); color: #b9cde0; cursor: pointer;
+  }
+  .demo ol li.cur { background: var(--orange); color: #fff; font-weight: 700; }
+  .demo input[type="range"] { width: 100%; accent-color: var(--teal); margin: 4px 0; cursor: pointer; }
+  .demo .time { display: flex; justify-content: space-between; font-size: 0.74rem; color: #9fb8cf; }
+  .demo .ctl { display: flex; gap: 8px; }
+  .demo .ctl button {
+    background: var(--teal); color: #052036; border: none; border-radius: 8px;
+    padding: 6px 12px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+  }
+  .demo .ctl button.sec { background: rgba(255,255,255,0.15); color: #fff; }
+  .demo .sim {
+    margin-top: 8px; padding-top: 7px; border-top: 1px solid rgba(255,255,255,0.12);
+    font-size: 0.72rem; color: #9fb8cf; line-height: 1.35;
+  }
+
+  /* Bottom Dock */
+  .dock {
+    position: absolute; left: 14px; right: 14px; bottom: 14px; z-index: 22;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px; pointer-events: none;
+  }
+  .dock button { pointer-events: auto; cursor: pointer; border-radius: 999px; font-weight: 700; border: none; }
+  .dock .cta {
+    background: var(--orange); color: #fff; padding: 9px 16px; font-size: 0.85rem;
+    box-shadow: 0 6px 18px rgba(232, 122, 36, 0.45); transition: transform 0.15s, background 0.15s;
+  }
+  .dock .cta:hover { background: #d66814; transform: translateY(-1px); }
+  .dock .cta[aria-pressed="true"] { background: var(--red); }
+  .dock .mini {
+    background: rgba(11, 42, 74, 0.85); backdrop-filter: blur(8px);
+    color: #fff; border: 1px solid rgba(255,255,255,0.22); padding: 8px 13px; font-size: 0.8rem;
+  }
+  .dock .mini:hover { background: rgba(26, 166, 183, 0.85); }
+
+  .hint { margin: 10px 0 8px; font-size: 0.84rem; color: var(--muted); text-align: center; }
+
+  /* Quick Jump Pills */
+  .jump { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-bottom: 14px; }
+  .jump button {
+    background: var(--surface); border: 1px solid var(--border); color: var(--navy);
+    border-radius: 999px; padding: 5px 11px; font-size: 0.78rem; font-weight: 600;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s;
+  }
+  .jump button:hover { border-color: var(--teal); background: var(--teal-soft); }
+  .jump button span {
+    background: var(--navy); color: #fff; width: 18px; height: 18px; border-radius: 50%;
+    font-size: 0.68rem; display: inline-flex; align-items: center; justify-content: center;
+  }
+
+  /* Content Blocks */
+  .block { padding: 48px 0; border-top: 1px solid var(--border); background: var(--surface); }
+  .block:nth-of-type(even) { background: var(--bg); }
+  .block h2 { margin: 0 0 10px; font-size: clamp(1.4rem, 2.5vw, 1.9rem); color: var(--navy); letter-spacing: -0.015em; }
+  .block h3 { margin: 0 0 10px; font-size: 1.12rem; color: var(--navy); }
+  .lead { margin: 0 0 22px; max-width: 72ch; color: #394b60; font-size: 1.02rem; }
+
+  .callout {
+    background: var(--orange-soft); border-left: 4px solid var(--orange);
+    border-radius: 12px; padding: 18px 20px; color: #3a2310;
+  }
+  .callout h3 { color: #7a3806; margin-bottom: 6px; }
+  .callout p { margin: 0; font-size: 0.94rem; }
+  .callout.teal { background: var(--teal-soft); border-left-color: var(--teal); color: #0b3340; }
+
+  /* Tables */
+  .table-wrap {
+    overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius);
+    background: var(--surface); box-shadow: var(--shadow);
+  }
+  table { width: 100%; border-collapse: collapse; min-width: 600px; font-size: 0.92rem; }
+  th, td { padding: 12px 15px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { background: #f0f5fa; color: var(--navy); font-weight: 700; font-size: 0.84rem; text-transform: uppercase; letter-spacing: 0.03em; }
+  tr:last-child td { border-bottom: none; }
+
+  /* Cards Grid */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(275px, 1fr)); gap: 16px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 18px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 8px;
+  }
+  .card h3 { display: flex; align-items: center; gap: 9px; margin: 0; font-size: 1.02rem; flex-wrap: wrap; }
+  .card .n {
+    background: var(--navy); color: #fff; width: 25px; height: 25px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center; font-size: 0.8rem; flex-shrink: 0;
+  }
+  .card p { margin: 0; font-size: 0.9rem; color: #43556b; flex: 1; }
+  .card ul { margin: 0; padding-left: 1.15em; font-size: 0.9rem; color: #43556b; }
+  .card li { margin-bottom: 6px; }
+
+  .tag {
+    display: inline-block; font-size: 0.72rem; font-weight: 700; padding: 2px 8px;
+    border-radius: 999px; background: var(--teal-soft); color: var(--teal-dark); margin-right: 4px;
+  }
+  .tag.o { background: var(--orange-soft); color: #b55309; }
+  .tag.g { background: var(--green-soft); color: var(--green); }
+  .tag.r { background: var(--red-soft); color: var(--red); }
+
+  /* Two-Column Layouts */
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 22px; align-items: start; }
+  .steps { margin: 0; padding-left: 1.3em; color: #36485e; font-size: 0.94rem; }
+  .steps li { margin-bottom: 8px; }
+
+  /* Plans */
+  .plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+  .plans figure {
+    margin: 0; background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow);
+  }
+  .plans svg { width: 100%; height: auto; display: block; border-radius: 8px; background: #fbfdff; }
+  .plans figcaption { margin-top: 10px; font-size: 0.86rem; color: var(--muted); font-weight: 600; text-align: center; }
+
+  kbd, code {
+    background: #eef3f8; border: 1px solid #d5dfe9; border-radius: 5px;
+    padding: 1px 6px; font-size: 0.84em; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  /* Footer */
+  footer { background: var(--navy-deep); color: #b8cde0; padding: 30px 0; font-size: 0.88rem; }
+  footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: center; }
+  footer a { color: #7ad7e3; }
+
+  @media (max-width: 640px) {
+    .views { right: 14px; top: 52px; }
+    .panel { width: calc(100% - 28px); }
+    .stage { height: 520px; }
+  }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#overview">Skip to information</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="#top">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="#1aa6b7"/><g fill="#fff"><ellipse cx="32" cy="41" rx="11" ry="9"/><ellipse cx="17" cy="29" rx="4.6" ry="6"/><ellipse cx="27" cy="19" rx="4.6" ry="6.2"/><ellipse cx="37" cy="19" rx="4.6" ry="6.2"/><ellipse cx="47" cy="29" rx="4.6" ry="6"/></g></svg>
+      Pawlive <small>Smart NGO model</small>
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#viewer">3D model</a>
+      <a href="#overview">Overview</a>
+      <a href="#parts">Parts</a>
+      <a href="#inside">Inside the NGO</a>
+      <a href="#flow">Click to Help</a>
+      <a href="#smart">Smart features</a>
+      <a href="#plans">Plans</a>
+      <a href="#build">Build</a>
+      <a href="#honest">Honesty</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <h1>The Smart NGO, in 3D</h1>
+      <p>A physical exhibition model on a 120 × 80 cm plywood board: an MDF NGO building with a V-shaped solar roof, an ice-cream-stick boundary, a feeding area and playground, a rescue van, and a passer-by photographing an injured toy dog with Pawlive’s <strong>Click to Help</strong> feature.</p>
+      <div class="badges">
+        <span class="badge o">Interactive 3D</span>
+        <span class="badge">120 × 80 cm board</span>
+        <span class="badge">MDF NGO building</span>
+        <span class="badge">Solar powered (planned)</span>
+        <span class="badge">Detection is simulated</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap viewer-wrap" id="viewer">
+    <div class="stage" id="stage">
+      <canvas id="gl" tabindex="0" role="img" aria-label="Interactive 3D model of the Pawlive Smart NGO exhibition board. Drag to rotate, scroll to zoom."></canvas>
+      <div class="loader" id="loader"><div class="spin"></div><p>Building the 3D model…</p></div>
+      <div class="hotspots" id="hotspots"></div>
+
+      <div class="views" role="toolbar" aria-label="Camera views">
+        <button class="view-btn" data-view="overview" aria-pressed="true">Overview</button>
+        <button class="view-btn" data-view="top" aria-pressed="false">Top view</button>
+        <button class="view-btn" data-view="front" aria-pressed="false">Front</button>
+        <button class="view-btn" data-view="ngo" aria-pressed="false">NGO interior</button>
+        <button class="view-btn" data-view="feeding" aria-pressed="false">Feeding</button>
+        <button class="view-btn" data-view="playground" aria-pressed="false">Playground</button>
+        <button class="view-btn" data-view="road" aria-pressed="false">Road scene</button>
+        <button class="view-btn" data-view="housing" aria-pressed="false">Housing</button>
+        <button class="view-btn" data-view="park" aria-pressed="false">Park</button>
+      </div>
+
+      <button class="panel-toggle" id="panel-toggle" aria-expanded="false" aria-controls="panel">Controls</button>
+      <aside class="panel" id="panel" aria-label="Viewer controls">
+        <h4>NGO roof</h4>
+        <div class="seg" role="group" aria-label="Roof">
+          <button type="button" data-roof="on" aria-pressed="true">On</button>
+          <button type="button" data-roof="lift" aria-pressed="false">Lifted</button>
+          <button type="button" data-roof="off" aria-pressed="false">Off</button>
+        </div>
+        <label class="sw">Cut-away walls <input type="checkbox" id="t-cut"></label>
+        <h4>Scene</h4>
+        <label class="sw">Night (lamps and lights) <input type="checkbox" id="t-night"></label>
+        <label class="sw">Show all labels <input type="checkbox" id="t-labels"></label>
+        <label class="sw">Dimensions (cm) <input type="checkbox" id="t-dims"></label>
+        <label class="sw">Police and vet (optional) <input type="checkbox" id="t-opt" checked></label>
+        <h4>Viewer</h4>
+        <label class="sw">Auto-rotate <input type="checkbox" id="t-auto"></label>
+        <label class="sw">Shadows <input type="checkbox" id="t-shadow" checked></label>
+      </aside>
+
+      <div class="poi" id="poi-card" hidden></div>
+
+      <div class="demo" id="demo-card" hidden aria-live="polite">
+        <header><strong>Click to Help · storyboard</strong><button id="demo-close" aria-label="Close demo">×</button></header>
+        <div class="row">
+          <div class="phone" aria-hidden="true"><div class="scr"><b>Pawlive</b><span id="demo-screen-line">Open Scanner</span><i id="demo-chip" class="urg none">NO CASE</i></div></div>
+          <div>
+            <h4 id="demo-title">Step</h4>
+            <p id="demo-text"></p>
+          </div>
+        </div>
+        <ol id="demo-steps"></ol>
+        <input type="range" id="demo-scrub" min="0" max="33" step="0.1" value="0" aria-label="Demo timeline">
+        <div class="time"><span id="demo-time">0.0 s / 33 s</span></div>
+        <div class="ctl" style="margin-top:8px"><button id="demo-play">Pause</button><button id="demo-restart" class="sec">Restart</button></div>
+        <div class="sim"><strong>Detection is simulated.</strong> This is an animation of the flow, not live software. At the stall the analysis step is a scripted result.</div>
+      </div>
+
+      <div class="dock">
+        <button class="cta" id="demo-btn" aria-pressed="false">▶ Run Click to Help demo</button>
+        <button class="mini" id="btn-shot">Save image</button>
+        <button class="mini" id="btn-full">Full screen</button>
+      </div>
+    </div>
+    <p class="hint">Drag to rotate · scroll or pinch to zoom · right-drag or two fingers to pan · tap a numbered pin to learn about that part</p>
+    <div class="jump" id="jump" aria-label="Jump to a part of the model"></div>
+    <noscript><p class="callout">The 3D viewer needs JavaScript. The plans and information below work without it.</p></noscript>
+  </div>
+
+  <!-- ============================ OVERVIEW ============================ -->
+  <section class="block" id="overview">
+    <div class="wrap">
+      <h2>What this model is</h2>
+      <p class="lead">Pawlive connects the public, NGOs and police stations. A passer-by opens the app, taps <strong>Scanner</strong> and photographs an injured animal; the location is attached and an NGO is told, so the reporter can leave while the NGO goes to the spot. This board turns that story into something visitors can walk around: a small town with an NGO at its heart, and the exact moment a stranger helps.</p>
+      <div class="callout">
+        <h3>What is real and what is simulated</h3>
+        <p><strong>Real in the exhibition:</strong> the phone camera, the location (or a manual map pin), case creation, the NGO dashboard and the status updates.<br>
+        <strong>Simulated:</strong> the injury analysis. The stall uses the same toy every time, so the result is scripted and the app says so. Real computer vision is on the roadmap, not built.<br>
+        <strong>This web page</strong> is a design preview and storyboard of the physical model. It is not the Pawlive app, and the animation is not live software.</p>
+      </div>
+
+      <h3 style="margin-top:28px">Model at a glance</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Item</th><th>Detail</th><th>Source</th></tr></thead>
+          <tbody>
+            <tr><td>Base</td><td>Plywood board, 120 × 80 cm</td><td>Owner’s design</td></tr>
+            <tr><td>Left side (55 cm wide)</td><td>NGO zone 30 cm deep (MDF building) · feeding area 20 cm deep · playground 30 cm deep. The three add up to the 80 cm side of the board.</td><td>Owner’s design</td></tr>
+            <tr><td>NGO building</td><td>MDF. Footprint 46 × 24 cm, walls 10 cm high (about 15.6 cm at the two high roof edges), V-shaped (butterfly) roof with solar modules on both slopes.</td><td>Owner’s design; sizes are a proposal</td></tr>
+            <tr><td>Boundary</td><td>Looks like ice-cream (craft) sticks: vertical sticks about 5–6 cm tall, two rails, posts, and a two-leaf gate to the road.</td><td>Owner’s design</td></tr>
+            <tr><td>Main road</td><td>25 cm wide: 4 cm footpath, 17 cm carriageway, 4 cm footpath. Dashed centre line and a zebra crossing. A 10 cm side road joins it on the right.</td><td>Owner’s design; sizes are a proposal</td></tr>
+            <tr><td>Right side (40 cm wide)</td><td>Housing area (4 houses, optional police station and vet clinic) with a paved lane, the side road, a small 21 × 14 cm park and an open lawn. No houses in the park area.</td><td>Owner’s design</td></tr>
+            <tr><td>Street scene</td><td>Rescue van, a person photographing an injured toy dog, street lamps.</td><td>Owner’s design</td></tr>
+            <tr><td>Scale</td><td>Roughly 1 : 36 for buildings and vehicles (a 14 cm van stands for about 5 m). People and animals are drawn larger than true scale so they are easy to see.</td><td>Approximate, worked out from the van length</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="margin-top:12px;color:var(--muted);font-size:.9rem">All sizes shown here are design proposals that match the layout you described. Check them against the real MDF, toys and sticks you buy before cutting.</p>
+    </div>
+  </section>
+
+  <!-- ============================ PARTS ============================ -->
+  <section class="block" id="parts">
+    <div class="wrap">
+      <h2>What each part is</h2>
+      <p class="lead">Numbers match the pins in the 3D viewer. Click a pin to fly to that part.</p>
+      <div class="grid">
+        <article class="card"><h3><span class="n">1</span>NGO building</h3>
+          <p>The heart of the model: a 46 × 24 cm MDF building with a V-shaped roof. The two roof halves slope down to a central valley, and a gutter runs along it. The east wall faces the road, with double entrance doors under a “PAWLIVE NGO” sign. Windows light the rooms inside.</p>
+          <span class="tag">MDF</span> <span class="tag o">V-shaped roof</span></article>
+        <article class="card"><h3><span class="n">2</span>Solar roof and battery</h3>
+          <p>Twenty solar modules (ten on each slope) sit on the V roof. A white battery and charge-controller box with status lights is fixed to the back wall. In the 3D preview they are drawn as props; on the physical model this is a small panel and battery pack. See Smart features for what it can honestly power.</p>
+          <span class="tag g">Solar powered</span></article>
+        <article class="card"><h3><span class="n">3</span>Ice-cream-stick boundary</h3>
+          <p>The whole NGO compound is fenced with craft sticks: rounded-top vertical pickets with slightly uneven heights and tones, two horizontal rails made of stick-length pieces, and posts at the corners. A two-leaf gate faces the road, next to where the van parks, and swings open in the demo.</p>
+          <span class="tag o">Craft sticks</span></article>
+        <article class="card"><h3><span class="n">4</span>Feeding area · 20 cm</h3>
+          <p>A paved area in front of the NGO with three feeding stations (a food bowl and a water bowl on a mat each), dogs eating, a cat, a water station with a tank, and a shaded canopy built from stick slats, with food bins and a sack under it.</p></article>
+        <article class="card"><h3><span class="n">5</span>Playground · 30 cm</h3>
+          <p>A turf area with a rubber running track, a seesaw with two puppies, a tunnel with a puppy peeking out, hurdles, weave poles, a cat on a platform, a dog sleeping on a mat, a puppy chasing a ball, and a runner and a jumper. Everything here moves.</p></article>
+        <article class="card"><h3><span class="n">6</span>Rescue van</h3>
+          <p>A white ambulance-style van with a “PAWLIVE RESCUE” livery, red cross, roof light bar and wheels, parked near the NGO gate. In the demo its lights flash, it drives to the animal and comes back.</p></article>
+        <article class="card"><h3><span class="n">7</span>Person clicking a photo</h3>
+          <p>A figure on the footpath holding up a phone with the camera view on screen. This is the <strong>Click to Help</strong> moment. In the demo the phone flashes as the photo is taken.</p></article>
+        <article class="card"><h3><span class="n">8</span>Injured toy dog</h3>
+          <p>A soft toy lying on the road, made to look injured with a head bandage, a leg bandage and a wound pad. It uses safe effects only: no real animal and no real blood.</p>
+          <span class="tag r">Toy only</span></article>
+        <article class="card"><h3><span class="n">9</span>Street lamps</h3>
+          <p>Lamps along both footpaths, the side road, the housing lane and the park. Switch on Night to see them glow and the pools of light on the road.</p></article>
+        <article class="card"><h3><span class="n">10</span>Housing area</h3>
+          <p>The enlarged right-hand area: four houses with pitched roofs, windows and porches, in two rows facing a paved lane, with trees between them.</p></article>
+        <article class="card"><h3><span class="n">11</span>Police station and vet clinic <span class="tag o">optional</span></h3>
+          <p>Two nearby points the app can connect to, with a light bar on the police station and a cross sign on the vet clinic. Turn them off with the “Police and vet” switch if you decide not to build them.</p></article>
+        <article class="card"><h3><span class="n">12</span>Small park</h3>
+          <p>A small 21 × 14 cm park with a pond, a swing, benches, flower beds and trees, next to an open lawn with bushes. No houses in this area.</p></article>
+        <article class="card"><h3><span class="n">13</span>Main road and zebra crossing</h3>
+          <p>A 25 cm road with edge lines, a dashed centre line, a stop line each way, a zebra crossing and a “SLOW – ANIMALS” sign. It joins the side road toward the housing area and park.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ INSIDE ============================ -->
+  <section class="block" id="inside">
+    <div class="wrap">
+      <h2>Inside the NGO</h2>
+      <p class="lead">Use <strong>NGO interior</strong> in the viewer, or lift the roof and turn on <em>Cut-away walls</em>. The building has five indoor spaces, and the outdoor feeding area and playground sit right outside.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Space</th><th>What is inside</th><th>What it is for</th></tr></thead>
+          <tbody>
+            <tr><td>1 · Gate and reception</td><td>The stick gate and the entrance doors, a reception counter with a computer and bell, a staff chair, a waiting bench, a plant, and a wall screen for the live NGO dashboard.</td><td>Where a rescued animal or a visitor arrives. The wall screen shows the current case (the demo shows PL-0001 moving through its statuses).</td></tr>
+            <tr><td>2 · Staff room</td><td>A round table with chairs, lockers, a fridge, a whiteboard and a rug.</td><td>Rest and planning space for the team, kept away from the animals.</td></tr>
+            <tr><td>3 · Emergency treatment room</td><td>A steel treatment table, a surgical lamp, a medical cabinet with a red cross, an oxygen cylinder, an IV stand and a monitor trolley.</td><td>First treatment of an injured animal. In the demo the rescued dog is laid on this table.</td></tr>
+            <tr><td>4 · Animal admit room</td><td>A weighing scale, a stretcher trolley, stacked carriers, a check-in desk, and a door out to the feeding area.</td><td>Registering and checking in new arrivals before treatment or housing.</td></tr>
+            <tr><td>5 · Caged room for aggressive animals</td><td>Six cages (two rows, with an aisle between), animals inside, a caution sign and a hazard strip at the door.</td><td>Keeps animals that may bite or fight separate from the others. It opens only onto the admit room.</td></tr>
+            <tr><td>Outdoors · Feeding area and playground</td><td>See parts 4 and 5 above.</td><td>Feeding, exercise and recovery in the open air.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="margin-top:12px;color:var(--muted);font-size:.9rem">The furniture is prop-scale (a counter about 4 cm high). On the real model it can be cut from foam board, cardboard or craft sticks. The layout is a suggestion to confirm.</p>
+    </div>
+  </section>
+
+  <!-- ============================ FLOW ============================ -->
+  <section class="block" id="flow">
+    <div class="wrap">
+      <h2>The Click to Help flow</h2>
+      <p class="lead">Press <strong>Run Click to Help demo</strong> in the viewer. It plays this story on the board in about half a minute, and you can pause or scrub through it.</p>
+      <div class="two">
+        <div>
+          <h3>In the 3D storyboard</h3>
+          <ol class="steps">
+            <li><strong>Spotted.</strong> A passer-by sees an injured dog and stops at a safe distance.</li>
+            <li><strong>Photo.</strong> They open the Scanner and the phone flashes as the photo is taken.</li>
+            <li><strong>Analysis (simulated).</strong> A green scan sweeps over the dog.</li>
+            <li><strong>Reported.</strong> A red pin appears over the dog, case PL-0001 shows on the NGO wall screen with urgency HIGH, and the roof beacon starts flashing.</li>
+            <li><strong>Accepted.</strong> The NGO accepts and the reporter can leave.</li>
+            <li><strong>On the way.</strong> The van drives to the pin with its lights flashing.</li>
+            <li><strong>Reached.</strong> The dog is taken into the van and brought back; the gate opens.</li>
+            <li><strong>Treated.</strong> The roof lifts to show the dog on the treatment table.</li>
+            <li><strong>Closed.</strong> The dog rests in the feeding area and the case closes.</li>
+          </ol>
+        </div>
+        <div>
+          <h3>At the exhibition</h3>
+          <div class="table-wrap"><table style="min-width:0">
+            <thead><tr><th>Step</th><th>Real or simulated</th></tr></thead>
+            <tbody>
+              <tr><td>Scan: camera opens, photo taken, location attached (manual map pin as fallback)</td><td><span class="tag g">Real</span></td></tr>
+              <tr><td>Analysis: short animation, then a scripted result</td><td><span class="tag o">Simulated</span></td></tr>
+              <tr><td>Case created with id, photo, map pin, urgency colour and assessment</td><td><span class="tag g">Real</span></td></tr>
+              <tr><td>NGO dashboard: accept, then Reported, Accepted, On the way, Reached, Treated, Closed</td><td><span class="tag g">Real</span></td></tr>
+              <tr><td>Reporter’s live status page</td><td><span class="tag g">Real</span></td></tr>
+              <tr><td>Van, beacon and gate moving on the board</td><td><span class="tag o">Optional extras</span></td></tr>
+            </tbody>
+          </table></div>
+          <p style="margin-top:10px;color:var(--muted);font-size:.9rem">The data stays in the browser for now, and the stall scans only the toy. No names or phone numbers are needed for the demo.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ SMART ============================ -->
+  <section class="block" id="smart">
+    <div class="wrap">
+      <h2>Smart features</h2>
+      <p class="lead">The solar roof is the one you asked for; the rest are ideas ranked by how hard they are to build. None of this is built yet. The demo must work perfectly without the optional ones.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Feature</th><th>What it does</th><th>In this 3D preview</th><th>To build it</th></tr></thead>
+          <tbody>
+            <tr><td>Solar roof and battery <span class="tag g">Tier 1</span></td><td>A small solar panel charges a battery pack that runs the model’s LEDs.</td><td>Modules on the V roof, battery box with status lights on the back wall.</td><td>Small panel, charge controller, battery. A small panel under indoor lighting gives little power, so keep a USB power bank as the backup and say what actually powers the model.</td></tr>
+            <tr><td>Night-light street lamps <span class="tag g">Tier 1</span></td><td>Lamps switch on when it gets dark, using a light sensor.</td><td>The <em>Night</em> switch: lamps, house windows, NGO rooms and the sign light up.</td><td>LEDs, a light-dependent resistor and a simple switching circuit, run from the battery.</td></tr>
+            <tr><td>NGO beacon <span class="tag g">Tier 1</span> <span class="tag">Tier 2</span></td><td>An amber light on the roof valley flashes when a case arrives.</td><td>Flashes from the “Reported” step until the van is back.</td><td>Tier 1: a manual switch. Tier 2: a microcontroller (ESP32 or Arduino) triggered by the app.</td></tr>
+            <tr><td>Rescue van lights <span class="tag g">Tier 1</span> <span class="tag">Tier 2</span></td><td>Red and blue roof lights flash while the van is on a call.</td><td>Flash while the van drives.</td><td>Two LEDs, flashed by a simple circuit or a microcontroller. A moving van or a siren sound needs Tier 2.</td></tr>
+            <tr><td>Automatic gate <span class="tag">Tier 2</span></td><td>The stick gate opens when the van returns.</td><td>The gate swings open and closed.</td><td>A small servo and a microcontroller.</td></tr>
+            <tr><td>Live dashboard screen <span class="tag">Tier 3</span></td><td>A screen in the NGO lobby shows the real Pawlive dashboard.</td><td>The wall screen changes with each status (demo data).</td><td>A spare phone or laptop beside the model showing the Pawlive NGO dashboard. A live link between the dashboard and the model needs Tier 3.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="margin-top:12px;color:var(--muted);font-size:.9rem">Tier 0 is no electronics, Tier 1 is battery LEDs only, Tier 2 adds a microcontroller that reacts to the app, and Tier 3 adds a live link between the dashboard and the model. The recommended tier will come with the electronics plan.</p>
+    </div>
+  </section>
+
+  <!-- ============================ PLANS ============================ -->
+  <section class="block" id="plans">
+    <div class="wrap">
+      <h2>Plans</h2>
+      <p class="lead">Top view of the board and the NGO floor plan. All dimensions in centimetres.</p>
+      <div class="plans">
+        <figure>
+          <svg viewBox="0 0 1120 900" role="img" aria-label="Top view plan of the 120 by 80 cm board showing the NGO zone, feeding area, playground, main road, side road, housing area and park">
+            <rect width="1120" height="900" fill="#fbfdff"/>
+            <!-- Title -->
+            <text x="80" y="45" font-size="22" font-weight="800" fill="#0b2a4a">BOARD LAYOUT PLAN (TOP VIEW · SCALE 1 cm = 8 px)</text>
+            <!-- Outer Plywood Board: 120cm (960px) x 80cm (640px) at x=80, y=120 -->
+            <rect x="80" y="120" width="960" height="640" fill="#e9f2e6" stroke="#7c5332" stroke-width="6"/>
+
+            <!-- LEFT ZONE: 55cm = 440px (x: 80..520) -->
+            <!-- NGO Zone: 30cm deep = 240px (y: 120..360) -->
+            <rect x="84" y="124" width="432" height="236" fill="#f5ede3" stroke="#b9783e" stroke-width="3" stroke-dasharray="8 4"/>
+            <!-- NGO Building: 46x24cm = 368x192px -->
+            <rect x="104" y="144" width="368" height="192" fill="#e2c8a8" stroke="#5d3b1e" stroke-width="3"/>
+            <line x1="104" y1="240" x2="472" y2="240" stroke="#1aa6b7" stroke-width="3" stroke-dasharray="10 5"/>
+            <text x="288" y="228" text-anchor="middle" font-size="16" font-weight="800" fill="#0b2a4a">MDF NGO BUILDING (46 × 24 cm)</text>
+            <text x="288" y="262" text-anchor="middle" font-size="13" fill="#128290">V-Roof Valley Gutter &amp; 20 Solar Modules</text>
+            <!-- Gate on east side -->
+            <rect x="514" y="260" width="10" height="64" fill="#e87a24"/>
+            <text x="504" y="296" text-anchor="end" font-size="12" font-weight="700" fill="#b55309">Stick Gate</text>
+
+            <!-- Feeding Area: 20cm deep = 160px (y: 360..520) -->
+            <rect x="84" y="360" width="432" height="160" fill="#e8e2d9" stroke="#9e9182" stroke-width="2"/>
+            <text x="288" y="432" text-anchor="middle" font-size="16" font-weight="700" fill="#3a332c">FEEDING AREA (55 × 20 cm)</text>
+            <text x="288" y="454" text-anchor="middle" font-size="13" fill="#5c5349">3 Bowl Stations · Water Tank · Stick Canopy</text>
+
+            <!-- Playground: 30cm deep = 240px (y: 520..760) -->
+            <rect x="84" y="520" width="432" height="236" fill="#cbe5ba" stroke="#6aa14f" stroke-width="2"/>
+            <rect x="118" y="555" width="360" height="166" rx="70" fill="none" stroke="#d97b54" stroke-width="14"/>
+            <text x="298" y="635" text-anchor="middle" font-size="16" font-weight="700" fill="#234d14">PLAYGROUND (55 × 30 cm)</text>
+            <text x="298" y="657" text-anchor="middle" font-size="13" fill="#366923">Running Track · Seesaw · Tunnel · Hurdles</text>
+
+            <!-- MAIN ROAD: 25cm wide = 200px (x: 520..720) -->
+            <!-- Left footpath 4cm = 32px (520..552) -->
+            <rect x="520" y="120" width="32" height="640" fill="#cbd3dc"/>
+            <!-- Carriageway 17cm = 136px (552..688) -->
+            <rect x="552" y="120" width="136" height="640" fill="#343d48"/>
+            <!-- Dashed centre line -->
+            <line x1="620" y1="130" x2="620" y2="750" stroke="#ffffff" stroke-width="3" stroke-dasharray="18 14"/>
+            <!-- Zebra crossing -->
+            <g fill="#ffffff">
+              <rect x="558" y="425" width="124" height="8"/>
+              <rect x="558" y="441" width="124" height="8"/>
+              <rect x="558" y="457" width="124" height="8"/>
+              <rect x="558" y="473" width="124" height="8"/>
+            </g>
+            <!-- Right footpath 4cm = 32px (688..720) -->
+            <rect x="688" y="120" width="32" height="640" fill="#cbd3dc"/>
+            <text x="620" y="210" text-anchor="middle" font-size="14" font-weight="700" fill="#fff" transform="rotate(-90 620 210)">MAIN ROAD (25 cm)</text>
+
+            <!-- Rescue Van & Scene markers -->
+            <rect x="562" y="268" width="28" height="62" rx="5" fill="#ffffff" stroke="#d63638" stroke-width="2.5"/>
+            <text x="576" y="303" text-anchor="middle" font-size="10" font-weight="800" fill="#d63638">VAN</text>
+            <circle cx="645" cy="545" r="9" fill="#d63638"/>
+            <text x="645" y="570" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">Toy Dog</text>
+            <circle cx="704" cy="545" r="7" fill="#e87a24"/>
+            <text x="726" y="549" font-size="11" font-weight="700" fill="#0b2a4a">Scanner</text>
+
+            <!-- RIGHT ZONE: 40cm wide = 320px (x: 720..1040) -->
+            <!-- Housing Area (y: 120..440) -->
+            <rect x="720" y="120" width="320" height="320" fill="#e4ece2"/>
+            <!-- Housing lane -->
+            <rect x="720" y="265" width="320" height="36" fill="#b4bec9"/>
+            <!-- 4 Houses + Police & Vet -->
+            <rect x="742" y="148" width="76" height="68" fill="#f3d4b8" stroke="#7c5332" stroke-width="2"/><text x="780" y="186" text-anchor="middle" font-size="12" font-weight="700">House 1</text>
+            <rect x="838" y="148" width="76" height="68" fill="#f3d4b8" stroke="#7c5332" stroke-width="2"/><text x="876" y="186" text-anchor="middle" font-size="12" font-weight="700">House 2</text>
+            <rect x="934" y="148" width="84" height="68" fill="#d3e3f8" stroke="#1d4ed8" stroke-width="2"/><text x="976" y="186" text-anchor="middle" font-size="11" font-weight="700" fill="#1e3a8a">Police (opt)</text>
+
+            <rect x="742" y="325" width="76" height="68" fill="#f3d4b8" stroke="#7c5332" stroke-width="2"/><text x="780" y="363" text-anchor="middle" font-size="12" font-weight="700">House 3</text>
+            <rect x="838" y="325" width="76" height="68" fill="#f3d4b8" stroke="#7c5332" stroke-width="2"/><text x="876" y="363" text-anchor="middle" font-size="12" font-weight="700">House 4</text>
+            <rect x="934" y="325" width="84" height="68" fill="#d9f4ea" stroke="#1d8a56" stroke-width="2"/><text x="976" y="363" text-anchor="middle" font-size="11" font-weight="700" fill="#14532d">Vet (opt)</text>
+
+            <!-- Side Road: 10cm = 80px (y: 440..520) -->
+            <rect x="688" y="440" width="352" height="80" fill="#3f4956"/>
+            <line x1="725" y1="480" x2="1030" y2="480" stroke="#fff" stroke-width="2.5" stroke-dasharray="14 12"/>
+            <text x="880" y="474" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">SIDE ROAD (10 cm)</text>
+
+            <!-- Small Park: 21x14cm = 168x112px + Lawn (y: 520..760) -->
+            <rect x="720" y="520" width="320" height="240" fill="#d4ecc7"/>
+            <rect x="742" y="545" width="168" height="112" rx="10" fill="#b7e19e" stroke="#4c8c30" stroke-width="2.5"/>
+            <ellipse cx="805" cy="600" rx="34" ry="22" fill="#39a9db" stroke="#1c7ed6" stroke-width="2"/>
+            <text x="826" y="644" text-anchor="middle" font-size="12" font-weight="700" fill="#1f4d10">SMALL PARK (21 × 14 cm)</text>
+            <text x="965" y="655" text-anchor="middle" font-size="13" font-weight="600" fill="#3a6b27">Open Lawn</text>
+
+            <!-- Dimension Lines -->
+            <g stroke="#0b2a4a" stroke-width="1.8" fill="#0b2a4a" font-size="14" font-weight="700">
+              <!-- Top total 120cm -->
+              <line x1="80" y1="85" x2="1040" y2="85"/>
+              <line x1="80" y1="75" x2="80" y2="112"/>
+              <line x1="1040" y1="75" x2="1040" y2="112"/>
+              <text x="560" y="77" text-anchor="middle">120 cm (Total Width)</text>
+
+              <!-- Bottom sub-widths: 55, 25, 40 -->
+              <line x1="80" y1="795" x2="520" y2="795"/>
+              <text x="300" y="818" text-anchor="middle">55 cm (Left Zone)</text>
+              <line x1="520" y1="795" x2="720" y2="795"/>
+              <text x="620" y="818" text-anchor="middle">25 cm</text>
+              <line x1="720" y1="795" x2="1040" y2="795"/>
+              <text x="880" y="818" text-anchor="middle">40 cm (Right Zone)</text>
+              <line x1="80" y1="768" x2="80" y2="805"/>
+              <line x1="520" y1="768" x2="520" y2="805"/>
+              <line x1="720" y1="768" x2="720" y2="805"/>
+              <line x1="1040" y1="768" x2="1040" y2="805"/>
+
+              <!-- Left vertical depths: 30, 20, 30 -->
+              <line x1="48" y1="120" x2="48" y2="360"/><text x="36" y="240" text-anchor="middle" transform="rotate(-90 36 240)">30 cm</text>
+              <line x1="48" y1="360" x2="48" y2="520"/><text x="36" y="440" text-anchor="middle" transform="rotate(-90 36 440)">20 cm</text>
+              <line x1="48" y1="520" x2="48" y2="760"/><text x="36" y="640" text-anchor="middle" transform="rotate(-90 36 640)">30 cm</text>
+              <line x1="40" y1="120" x2="72" y2="120"/>
+              <line x1="40" y1="360" x2="72" y2="360"/>
+              <line x1="40" y1="520" x2="72" y2="520"/>
+              <line x1="40" y1="760" x2="72" y2="760"/>
+
+              <!-- Right total 80cm -->
+              <line x1="1072" y1="120" x2="1072" y2="760"/>
+              <line x1="1048" y1="120" x2="1080" y2="120"/>
+              <line x1="1048" y1="760" x2="1080" y2="760"/>
+              <text x="1092" y="440" text-anchor="middle" transform="rotate(90 1092 440)">80 cm (Total Depth)</text>
+            </g>
+          </svg>
+          <figcaption>Board plan, 120 × 80 cm. Left zone 55 · road 25 · right zone 40.</figcaption>
+        </figure>
+
+        <figure>
+          <svg viewBox="0 0 920 560" role="img" aria-label="Floor plan of the NGO building showing reception, staff room, emergency treatment room, animal admit room and caged room">
+            <rect width="920" height="560" fill="#fbfdff"/>
+            <text x="70" y="42" font-size="20" font-weight="800" fill="#0b2a4a">NGO BUILDING FLOOR PLAN (46 × 24 cm · MDF WALLS)</text>
+
+            <!-- Outer building: 46cm (736px) x 24cm (384px) at x=70, y=95 (1cm = 16px) -->
+            <rect x="70" y="95" width="736" height="384" fill="#f9f5ef" stroke="#4a2e16" stroke-width="8"/>
+
+            <!-- Room 5: Caged Room (West/Left, 12cm = 192px wide, full height 384px -> x: 70..262) -->
+            <rect x="74" y="99" width="188" height="376" fill="#fdeaea"/>
+            <!-- 6 Cages -->
+            <g fill="#e2e8f0" stroke="#475569" stroke-width="2">
+              <rect x="86" y="114" width="52" height="58"/><rect x="86" y="182" width="52" height="58"/><rect x="86" y="250" width="52" height="58"/>
+              <rect x="196" y="114" width="52" height="58"/><rect x="196" y="182" width="52" height="58"/><rect x="196" y="250" width="52" height="58"/>
+            </g>
+            <text x="168" y="346" text-anchor="middle" font-size="14" font-weight="800" fill="#991b1b">5 · CAGED ROOM</text>
+            <text x="168" y="366" text-anchor="middle" font-size="12" fill="#7f1d1d">(Aggressive Animals)</text>
+            <text x="168" y="384" text-anchor="middle" font-size="11" fill="#7f1d1d">6 Cages · Caution Strip</text>
+
+            <!-- Partition wall between Room 5 and Rooms 3/4 -->
+            <line x1="262" y1="95" x2="262" y2="479" stroke="#4a2e16" stroke-width="6"/>
+            <!-- Doorway to Room 4 -->
+            <line x1="262" y1="395" x2="262" y2="445" stroke="#e87a24" stroke-width="8"/>
+
+            <!-- Center Column (17cm = 272px -> x: 262..534) -->
+            <!-- Room 3: Emergency Treatment (Top half: y: 95..287) -->
+            <rect x="265" y="99" width="269" height="188" fill="#e6f6f8"/>
+            <rect x="355" y="165" width="90" height="44" rx="4" fill="#cbd5e1" stroke="#0b2a4a" stroke-width="2"/>
+            <text x="400" y="142" text-anchor="middle" font-size="14" font-weight="800" fill="#0b2a4a">3 · EMERGENCY TREATMENT</text>
+            <text x="400" y="232" text-anchor="middle" font-size="12" fill="#128290">Steel Table · Surgical Lamp · Meds</text>
+
+            <!-- Horizontal divider -->
+            <line x1="262" y1="287" x2="806" y2="287" stroke="#4a2e16" stroke-width="6"/>
+            <line x1="375" y1="287" x2="425" y2="287" stroke="#f9f5ef" stroke-width="8"/>
+
+            <!-- Room 4: Animal Admit Room (Bottom half: y: 287..479) -->
+            <rect x="265" y="290" width="269" height="185" fill="#f3f6fa"/>
+            <text x="400" y="368" text-anchor="middle" font-size="14" font-weight="800" fill="#0b2a4a">4 · ANIMAL ADMIT ROOM</text>
+            <text x="400" y="390" text-anchor="middle" font-size="12" fill="#475569">Weighing Scale · Carriers · Check-in</text>
+            <!-- South door to feeding area -->
+            <line x1="370" y1="479" x2="430" y2="479" stroke="#1aa6b7" stroke-width="9"/>
+            <text x="400" y="465" text-anchor="middle" font-size="11" font-weight="700" fill="#128290">Door to Feeding Area ↓</text>
+
+            <!-- Partition wall between Center and East columns (x: 534) -->
+            <line x1="534" y1="95" x2="534" y2="479" stroke="#4a2e16" stroke-width="6"/>
+            <line x1="534" y1="170" x2="534" y2="215" stroke="#f9f5ef" stroke-width="8"/>
+            <line x1="534" y1="360" x2="534" y2="405" stroke="#f9f5ef" stroke-width="8"/>
+
+            <!-- East Column (17cm = 272px -> x: 534..806) -->
+            <!-- Room 2: Staff Room (Top half: y: 95..287) -->
+            <rect x="537" y="99" width="265" height="188" fill="#fef6ee"/>
+            <circle cx="670" cy="195" r="26" fill="#d9b38c" stroke="#7c5332" stroke-width="2"/>
+            <text x="670" y="142" text-anchor="middle" font-size="14" font-weight="800" fill="#7a3806">2 · STAFF ROOM</text>
+            <text x="670" y="242" text-anchor="middle" font-size="12" fill="#8c4a19">Round Table · Lockers · Whiteboard</text>
+
+            <!-- Room 1: Reception (Bottom half: y: 287..479) -->
+            <rect x="537" y="290" width="265" height="185" fill="#e8f5ee"/>
+            <rect x="615" y="340" width="95" height="28" rx="4" fill="#c79c6e" stroke="#5d3b1e" stroke-width="2"/>
+            <text x="665" y="324" text-anchor="middle" font-size="14" font-weight="800" fill="#14532d">1 · RECEPTION</text>
+            <text x="665" y="395" text-anchor="middle" font-size="12" fill="#166534">Counter · Dashboard Wall Screen</text>
+            <!-- Main Entrance on East Wall -->
+            <line x1="806" y1="350" x2="806" y2="420" stroke="#e87a24" stroke-width="10"/>
+            <text x="822" y="390" font-size="12" font-weight="800" fill="#b55309">← Main Entrance</text>
+
+            <!-- Battery box on back (North) wall -->
+            <rect x="360" y="77" width="80" height="16" fill="#ffffff" stroke="#1d8a56" stroke-width="2"/>
+            <text x="400" y="70" text-anchor="middle" font-size="11" font-weight="700" fill="#1d8a56">Solar Battery &amp; Controller Box</text>
+
+            <!-- Dimensions -->
+            <g stroke="#0b2a4a" stroke-width="1.8" fill="#0b2a4a" font-size="14" font-weight="700">
+              <line x1="70" y1="518" x2="806" y2="518"/>
+              <line x1="70" y1="490" x2="70" y2="528"/>
+              <line x1="806" y1="490" x2="806" y2="528"/>
+              <text x="438" y="542" text-anchor="middle">46 cm (12 cm + 17 cm + 17 cm)</text>
+
+              <line x1="36" y1="95" x2="36" y2="479"/>
+              <line x1="26" y1="95" x2="60" y2="95"/>
+              <line x1="26" y1="479" x2="60" y2="479"/>
+              <text x="24" y="287" text-anchor="middle" transform="rotate(-90 24 287)">24 cm</text>
+            </g>
+          </svg>
+          <figcaption>NGO floor plan, 46 × 24 cm.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ BUILD ============================ -->
+  <section class="block" id="build">
+    <div class="wrap">
+      <h2>Build notes</h2>
+      <div class="two">
+        <div class="card">
+          <h3>Materials</h3>
+          <ul>
+            <li><strong>Plywood</strong> base, 120 × 80 cm (your choice).</li>
+            <li><strong>MDF</strong> for the NGO building (your choice).</li>
+            <li><strong>Ice-cream sticks</strong> for the boundary, gate and canopy (your choice).</li>
+            <li>Suggested, to confirm: foam board or cardboard for houses and furniture, acrylic sheet for windows, paint, LED strips, toy vehicles, a soft toy for the injured dog.</li>
+          </ul>
+          <p style="margin-top:10px;font-size:.9rem;color:var(--muted)">No prices are given here because none have been checked. Costs will be estimates in the budget file.</p>
+        </div>
+        <div class="card">
+          <h3>Suggested build order</h3>
+          <ul>
+            <li>Mark the zones and roads on the plywood and paint the ground.</li>
+            <li>Build the NGO walls and partitions from MDF, then fit the V roof.</li>
+            <li>Make the stick fence and gate, then the feeding and playground props.</li>
+            <li>Build the houses, park, lamps and road details.</li>
+            <li>Add the van, person and injured toy dog last, so they are not damaged.</li>
+            <li>Add LEDs only after the plain model is finished.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Safety (assumptions to confirm with your school or college)</h3>
+          <ul>
+            <li>Adult supervision for cutting MDF and plywood, and for any hot-glue gun.</li>
+            <li>Battery power only, at low voltage, such as a USB power bank. No mains wiring in the model.</li>
+            <li>Sand MDF edges and wear a dust mask when cutting.</li>
+            <li>Keep the wound effects on the toy washable and clearly fake.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Using this viewer</h3>
+          <ul>
+            <li><kbd>Drag</kbd> to rotate, <kbd>scroll</kbd> or pinch to zoom, <kbd>right-drag</kbd> or two fingers to pan.</li>
+            <li>The view buttons fly to each area. The numbered pins explain each part.</li>
+            <li><em>Controls</em> toggles the roof, cut-away walls, night, labels, dimensions, and the optional police and vet.</li>
+            <li><em>Save image</em> downloads the current view as a picture.</li>
+            <li>Options in the web address: <code>?view=top</code>, <code>?night=1</code>, <code>?roof=lift</code>, <code>?cut=1</code>, <code>?labels=1</code>, <code>?dims=1</code>.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ HONESTY ============================ -->
+  <section class="block" id="honest">
+    <div class="wrap">
+      <h2>What this page does not claim</h2>
+      <div class="callout teal">
+        <ul style="margin:0;padding-left:1.1em">
+          <li>The injury analysis is simulated. There is no real computer vision yet.</li>
+          <li>The 3D animation is a storyboard, not live software, and shows demo data only.</li>
+          <li>No real animal is hurt or used: the injured dog is a soft toy with safe effects.</li>
+          <li>The smart features are planned options. None is built or tested yet.</li>
+          <li>Sizes are proposals based on your layout and need checking against real materials.</li>
+          <li>No partner NGO, police station or vet is shown as having agreed to use Pawlive.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div><strong style="color:#fff">Pawlive Smart NGO · exhibition model preview</strong></div>
+    <div>Every paw matters. Original models and drawings, generated in code. Built with <a href="https://threejs.org" rel="noopener">three.js</a> (MIT licence).</div>
+  </div>
+</footer>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+/* ============================================================================
+   1. COORDINATE SYSTEM & DIMENSIONS (1 unit = 1 cm)
+   Board: X in [-60, +60] (120 cm), Z in [-40, +40] (80 cm), Top surface Y = 0
+   Left zone (55 cm): X in [-60, -5]
+     - NGO zone (30 cm deep): Z in [-40, -10]
+     - Feeding area (20 cm deep): Z in [-10, +10]
+     - Playground (30 cm deep): Z in [+10, +40]
+   Main road (25 cm): X in [-5, +20]
+     - West footpath (4 cm): X in [-5, -1]
+     - Carriageway (17 cm): X in [-1, +16]
+     - East footpath (4 cm): X in [+16, +20]
+   Right zone (40 cm): X in [+20, +60]
+     - Housing area: Z in [-40, 0]
+     - Side road (10 cm): Z in [0, +10]
+     - Small park (21x14 cm) & open lawn: Z in [+10, +40]
+   ============================================================================ */
+
+const stage = document.getElementById('stage');
+const canvas = document.getElementById('gl');
+const loaderEl = document.getElementById('loader');
+const hotspotsEl = document.getElementById('hotspots');
+const poiCard = document.getElementById('poi-card');
+const jumpEl = document.getElementById('jump');
+
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(stage.clientWidth, stage.clientHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.08;
+
+const scene = new THREE.Scene();
+const DAY_BG = new THREE.Color(0xdceaf5);
+const NIGHT_BG = new THREE.Color(0x091526);
+scene.background = DAY_BG.clone();
+scene.fog = new THREE.FogExp2(0xdceaf5, 0.0022);
+
+const camera = new THREE.PerspectiveCamera(42, stage.clientWidth / stage.clientHeight, 1, 800);
+camera.position.set(18, 86, 108);
+
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.maxPolarAngle = Math.PI * 0.485;
+controls.minDistance = 18;
+controls.maxDistance = 240;
+controls.target.set(0, 4, 2);
+
+/* ============================================================================
+   2. PROCEDURAL CANVAS TEXTURES
+   ============================================================================ */
+function makeCanvasTex(w, h, drawFn, repeatX = 1, repeatY = 1) {
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const ctx = c.getContext('2d');
+  drawFn(ctx, w, h);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  if (repeatX !== 1 || repeatY !== 1) {
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(repeatX, repeatY);
+  }
+  return tex;
+}
+
+const woodTex = makeCanvasTex(256, 256, (ctx, w, h) => {
+  ctx.fillStyle = '#c89b68';
+  ctx.fillRect(0, 0, w, h);
+  for (let i = 0; i < 65; i++) {
+    ctx.fillStyle = i % 2 ? 'rgba(130, 82, 38, 0.14)' : 'rgba(245, 210, 165, 0.16)';
+    ctx.fillRect(0, (i / 65) * h, w, 2 + Math.random() * 3);
+  }
+}, 4, 2);
+
+const mdfTex = makeCanvasTex(256, 256, (ctx, w, h) => {
+  ctx.fillStyle = '#dfb88c';
+  ctx.fillRect(0, 0, w, h);
+  for (let i = 0; i < 900; i++) {
+    ctx.fillStyle = Math.random() > 0.5 ? 'rgba(110,70,30,0.06)' : 'rgba(255,235,205,0.08)';
+    ctx.fillRect(Math.random() * w, Math.random() * h, 2, 2);
+  }
+}, 2, 2);
+
+const grassTex = makeCanvasTex(256, 256, (ctx, w, h) => {
+  ctx.fillStyle = '#68a64c';
+  ctx.fillRect(0, 0, w, h);
+  for (let i = 0; i < 1600; i++) {
+    ctx.fillStyle = Math.random() > 0.5 ? '#58933e' : '#7ab95c';
+    ctx.fillRect(Math.random() * w, Math.random() * h, 3, 3);
+  }
+}, 6, 6);
+
+const signTex = makeCanvasTex(512, 96, (ctx, w, h) => {
+  ctx.fillStyle = '#0b2a4a';
+  ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = '#1aa6b7';
+  ctx.lineWidth = 6;
+  ctx.strokeRect(4, 4, w - 8, h - 8);
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 42px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('PAWLIVE NGO', w / 2, h / 2 + 2);
+});
+
+const roadSignTex = makeCanvasTex(128, 128, (ctx, w, h) => {
+  ctx.fillStyle = '#f59e0b';
+  ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = '#111827';
+  ctx.lineWidth = 8;
+  ctx.strokeRect(6, 6, w - 12, h - 12);
+  ctx.fillStyle = '#111827';
+  ctx.font = 'bold 26px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('SLOW', w / 2, 52);
+  ctx.font = 'bold 20px sans-serif';
+  ctx.fillText('ANIMALS', w / 2, 86);
+});
+
+const dashCanvas = document.createElement('canvas');
+dashCanvas.width = 256; dashCanvas.height = 128;
+const dashCtx = dashCanvas.getContext('2d');
+const dashTex = new THREE.CanvasTexture(dashCanvas);
+dashTex.colorSpace = THREE.SRGBColorSpace;
+
+function drawDashboardScreen(statusText, badgeColor, stepNote) {
+  dashCtx.fillStyle = '#091e36';
+  dashCtx.fillRect(0, 0, 256, 128);
+  dashCtx.fillStyle = '#1aa6b7';
+  dashCtx.font = 'bold 16px sans-serif';
+  dashCtx.fillText('PAWLIVE NGO LIVE', 12, 24);
+  dashCtx.fillStyle = '#ffffff';
+  dashCtx.font = 'bold 20px sans-serif';
+  dashCtx.fillText('CASE PL-0001', 12, 54);
+  dashCtx.fillStyle = badgeColor;
+  dashCtx.fillRect(12, 66, 232, 26);
+  dashCtx.fillStyle = '#ffffff';
+  dashCtx.font = 'bold 14px sans-serif';
+  dashCtx.fillText(statusText, 20, 84);
+  dashCtx.fillStyle = '#9ec5e6';
+  dashCtx.font = '12px sans-serif';
+  dashCtx.fillText(stepNote, 12, 112);
+  dashTex.needsUpdate = true;
+}
+drawDashboardScreen('IDLE · MONITORING', '#1d8a56', 'Ready for incoming alerts');
+
+/* ============================================================================
+   3. LIGHTING
+   ============================================================================ */
+const hemiLight = new THREE.HemisphereLight(0xf2f8ff, 0x6c7a5c, 1.05);
+scene.add(hemiLight);
+
+const sunLight = new THREE.DirectionalLight(0xfff9ed, 1.75);
+sunLight.position.set(65, 115, 70);
+sunLight.castShadow = true;
+sunLight.shadow.mapSize.set(2048, 2048);
+sunLight.shadow.camera.left = -75;
+sunLight.shadow.camera.right = 75;
+sunLight.shadow.camera.top = 55;
+sunLight.shadow.camera.bottom = -55;
+sunLight.shadow.camera.near = 20;
+sunLight.shadow.camera.far = 250;
+sunLight.shadow.bias = -0.0006;
+scene.add(sunLight);
+
+const fillLight = new THREE.DirectionalLight(0xc2e2ff, 0.45);
+fillLight.position.set(-60, 50, -50);
+scene.add(fillLight);
+
+/* ============================================================================
+   4. BASE BOARD, ZONES & ROADS (120 x 80 cm)
+   ============================================================================ */
+const world = new THREE.Group();
+scene.add(world);
+
+// Plywood Board Base (thickness 1.8 cm, top at Y=0)
+const boardGeo = new THREE.BoxGeometry(120, 1.8, 80);
+const boardMat = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.78 });
+const boardMesh = new THREE.Mesh(boardGeo, boardMat);
+boardMesh.position.y = -0.9;
+boardMesh.receiveShadow = true;
+world.add(boardMesh);
+
+function addFlatZone(w, d, x, z, mat, y = 0.04) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, 0.08, d), mat);
+  m.position.set(x, y, z);
+  m.receiveShadow = true;
+  world.add(m);
+  return m;
+}
+
+const grassMat = new THREE.MeshStandardMaterial({ map: grassTex, roughness: 0.9 });
+const compoundGroundMat = new THREE.MeshStandardMaterial({ color: 0xe7dccb, roughness: 0.85 });
+const feedingGroundMat = new THREE.MeshStandardMaterial({ color: 0xd9d3c9, roughness: 0.85 });
+const asphaltMat = new THREE.MeshStandardMaterial({ color: 0x333c47, roughness: 0.88 });
+const footpathMat = new THREE.MeshStandardMaterial({ color: 0xc5cdd6, roughness: 0.82 });
+const housingLawnMat = new THREE.MeshStandardMaterial({ color: 0x7ab45c, roughness: 0.9 });
+
+// Left Zone (55 cm wide: X from -60 to -5, center X = -32.5)
+addFlatZone(55, 30, -32.5, -25, compoundGroundMat); // NGO Zone (30 cm)
+addFlatZone(55, 20, -32.5, 0, feedingGroundMat);   // Feeding Area (20 cm)
+addFlatZone(55, 30, -32.5, 25, grassMat);          // Playground (30 cm)
+
+// Main Road (25 cm wide: X from -5 to +20)
+addFlatZone(4, 80, -3, 0, footpathMat, 0.14);      // West footpath (4 cm)
+addFlatZone(17, 80, 7.5, 0, asphaltMat, 0.05);     // Carriageway (17 cm)
+addFlatZone(4, 80, 18, 0, footpathMat, 0.14);      // East footpath (4 cm)
+
+// Main road markings: edge lines, dashed center line, stop lines, zebra crossing
+const lineMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc });
+addFlatZone(0.35, 80, -0.5, 0, lineMat, 0.1);
+addFlatZone(0.35, 80, 15.5, 0, lineMat, 0.1);
+for (let z = -37; z <= 37; z += 5.5) {
+  if (Math.abs(z - 5) < 4.5) continue; // skip over zebra crossing
+  addFlatZone(0.4, 2.8, 7.5, z, lineMat, 0.1);
+}
+// Zebra crossing at Z = 5
+for (let x = 0.6; x <= 14.5; x += 1.9) {
+  addFlatZone(1.0, 4.6, x, 5, lineMat, 0.11);
+}
+// Stop lines
+addFlatZone(7.5, 0.45, 3.6, 1.5, lineMat, 0.11);
+addFlatZone(7.5, 0.45, 11.4, 8.5, lineMat, 0.11);
+
+// Right Zone (40 cm wide: X from +20 to +60, center X = +40)
+addFlatZone(40, 40, 40, -20, housingLawnMat);      // Housing area (Z: -40..0)
+addFlatZone(40, 4.5, 40, -20, footpathMat, 0.1);   // Paved housing lane
+addFlatZone(40, 10, 40, 5, asphaltMat, 0.05);      // Side road (10 cm, Z: 0..10)
+for (let x = 23; x <= 57; x += 5) {
+  addFlatZone(2.5, 0.35, x, 5, lineMat, 0.1);
+}
+addFlatZone(40, 30, 40, 25, grassMat);             // Park & Open Lawn (Z: +10..+40)
+
+/* ============================================================================
+   5. MDF NGO BUILDING (46 x 24 cm) + V-SHAPED SOLAR ROOF + 5 INTERIOR ROOMS
+   Footprint: X in [-56, -10] (46 cm), Z in [-37, -13] (24 cm), center (-33, -25)
+   ============================================================================ */
+const ngoGroup = new THREE.Group();
+ngoGroup.position.set(-33, 0, -25);
+world.add(ngoGroup);
+
+const mdfMat = new THREE.MeshStandardMaterial({ map: mdfTex, roughness: 0.72 });
+const wallH = 10;
+const wallT = 0.6;
+
+// Floor inside NGO
+const ngoFloor = new THREE.Mesh(new THREE.BoxGeometry(46, 0.2, 24), new THREE.MeshStandardMaterial({ color: 0xefe9e0, roughness: 0.8 }));
+ngoFloor.position.y = 0.1;
+ngoFloor.receiveShadow = true;
+ngoGroup.add(ngoFloor);
+
+// Exterior & Interior Walls (organized for Cut-away toggle)
+const cutawayWalls = [];
+function addWall(w, h, d, x, y, z, mat = mdfMat, isCutaway = false) {
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  mesh.position.set(x, y, z);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  ngoGroup.add(mesh);
+  if (isCutaway) cutawayWalls.push(mesh);
+  return mesh;
+}
+
+// North back wall (Z = -11.7)
+addWall(46, wallH, wallT, 0, wallH / 2, -11.7, mdfMat, false);
+// West wall (X = -22.7)
+addWall(wallT, wallH, 24, -22.7, wallH / 2, 0, mdfMat, false);
+// South front-facing wall (Z = +11.7, with doorway to feeding area at X = -2.5)
+addWall(18, wallH, wallT, -14, wallH / 2, 11.7, mdfMat, true);
+addWall(22, wallH, wallT, 12, wallH / 2, 11.7, mdfMat, true);
+addWall(6, 2.2, wallT, -2, wallH - 1.1, 11.7, mdfMat, true); // lintel over feeding door
+// East road-facing wall (X = +22.7, with double entrance doors at Z = +5)
+addWall(wallT, wallH, 13.5, 22.7, wallH / 2, -5.25, mdfMat, true);
+addWall(wallT, wallH, 4.5, 22.7, wallH / 2, 9.75, mdfMat, true);
+addWall(wallT, 2.2, 6, 22.7, wallH - 1.1, 4.5, mdfMat, true);
+
+// Double entrance doors + PAWLIVE NGO sign on East wall
+const doorMat = new THREE.MeshStandardMaterial({ color: 0x1aa6b7, roughness: 0.5 });
+const doorL = addWall(0.35, 7.6, 2.8, 22.7, 3.8, 3.05, doorMat, true);
+const doorR = addWall(0.35, 7.6, 2.8, 22.7, 3.8, 5.95, doorMat, true);
+
+const signBoard = new THREE.Mesh(
+  new THREE.BoxGeometry(0.5, 2.4, 13.5),
+  new THREE.MeshStandardMaterial({ map: signTex, emissive: 0x1aa6b7, emissiveMap: signTex, emissiveIntensity: 0.08 })
+);
+signBoard.position.set(23.1, 10.6, 0);
+ngoGroup.add(signBoard);
+cutawayWalls.push(signBoard);
+
+// Interior Partitions (height 8.5 cm)
+const partMat = new THREE.MeshStandardMaterial({ color: 0xf4eee6, roughness: 0.75 });
+addWall(0.45, 8.5, 23.2, -11, 4.25, 0, partMat, false);     // separates Caged room (west)
+addWall(0.45, 8.5, 23.2, 6, 4.25, 0, partMat, false);       // separates Center & East columns
+addWall(33.5, 8.5, 0.45, 6.2, 4.25, 0, partMat, false);     // separates North & South rooms
+
+// Interior Room Lighting (for Night mode)
+const ngoInteriorLights = [];
+[[-16, 7.5, 0], [-2.5, 7.5, -6], [-2.5, 7.5, 6], [14, 7.5, -6], [14, 7.5, 6]].forEach(([lx, ly, lz]) => {
+  const pl = new THREE.PointLight(0xfff1d6, 0, 22, 1.5);
+  pl.position.set(lx, ly, lz);
+  ngoGroup.add(pl);
+  ngoInteriorLights.push(pl);
+});
+
+// --- Room 1: Reception (X: 6..22.5, Z: 0..11.5) ---
+const deskMat = new THREE.MeshStandardMaterial({ color: 0xb9824e, roughness: 0.6 });
+const recDesk = new THREE.Mesh(new THREE.BoxGeometry(6.5, 3.4, 2.2), deskMat);
+recDesk.position.set(13.5, 1.7, 3.2);
+recDesk.castShadow = true;
+ngoGroup.add(recDesk);
+// Computer monitor on desk
+const pcMon = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.5, 0.3), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
+pcMon.position.set(13.5, 4.2, 3.2);
+ngoGroup.add(pcMon);
+// Waiting bench
+const waitBench = new THREE.Mesh(new THREE.BoxGeometry(5.5, 1.6, 2.0), new THREE.MeshStandardMaterial({ color: 0x1aa6b7 }));
+waitBench.position.set(14.5, 0.8, 9.6);
+ngoGroup.add(waitBench);
+// Live Dashboard Wall Screen (facing East entrance)
+const dashScreen = new THREE.Mesh(
+  new THREE.BoxGeometry(0.3, 3.2, 6.2),
+  new THREE.MeshBasicMaterial({ map: dashTex })
+);
+dashScreen.position.set(6.4, 5.2, 5.5);
+ngoGroup.add(dashScreen);
+
+// --- Room 2: Staff Room (X: 6..22.5, Z: -11.5..0) ---
+const staffTable = new THREE.Mesh(new THREE.CylinderGeometry(2.8, 2.8, 0.3, 18), deskMat);
+staffTable.position.set(14, 2.6, -5.8);
+ngoGroup.add(staffTable);
+const tableLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.8, 2.6, 10), new THREE.MeshStandardMaterial({ color: 0x334155 }));
+tableLeg.position.set(14, 1.3, -5.8);
+ngoGroup.add(tableLeg);
+const lockers = new THREE.Mesh(new THREE.BoxGeometry(5.2, 6.2, 1.8), new THREE.MeshStandardMaterial({ color: 0x64748b }));
+lockers.position.set(18.5, 3.1, -10.2);
+ngoGroup.add(lockers);
+
+// --- Room 3: Emergency Treatment Room (X: -11..6, Z: -11.5..0) ---
+const steelMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.65, roughness: 0.3 });
+const treatTable = new THREE.Mesh(new THREE.BoxGeometry(6.2, 0.35, 3.0), steelMat);
+treatTable.position.set(-2.5, 3.1, -5.8);
+treatTable.castShadow = true;
+ngoGroup.add(treatTable);
+const treatBase = new THREE.Mesh(new THREE.BoxGeometry(2.2, 3.0, 1.6), steelMat);
+treatBase.position.set(-2.5, 1.5, -5.8);
+ngoGroup.add(treatBase);
+// Medical cabinet with red cross
+const medCab = new THREE.Mesh(new THREE.BoxGeometry(3.4, 5.5, 1.6), new THREE.MeshStandardMaterial({ color: 0xffffff }));
+medCab.position.set(-8.2, 2.75, -10.3);
+ngoGroup.add(medCab);
+const redMat = new THREE.MeshStandardMaterial({ color: 0xd63638, emissive: 0x440000 });
+const crossH = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.4, 0.1), redMat);
+crossH.position.set(-8.2, 4.0, -9.45);
+const crossV = new THREE.Mesh(new THREE.BoxGeometry(0.4, 1.4, 0.1), redMat);
+crossV.position.set(-8.2, 4.0, -9.45);
+ngoGroup.add(crossH, crossV);
+
+// --- Room 4: Animal Admit Room (X: -11..6, Z: 0..11.5) ---
+const scalePad = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.3, 2.8), steelMat);
+scalePad.position.set(-7.2, 0.25, 4.0);
+ngoGroup.add(scalePad);
+const carrier1 = new THREE.Mesh(new THREE.BoxGeometry(2.8, 2.0, 2.2), new THREE.MeshStandardMaterial({ color: 0x2b6cb0 }));
+carrier1.position.set(2.2, 1.0, 8.8);
+const carrier2 = new THREE.Mesh(new THREE.BoxGeometry(2.5, 1.8, 2.0), new THREE.MeshStandardMaterial({ color: 0xe87a24 }));
+carrier2.position.set(2.2, 2.9, 8.8);
+ngoGroup.add(carrier1, carrier2);
+
+// --- Room 5: Caged Room for Aggressive Animals (X: -22.5..-11, Z: -11.5..11.5) ---
+const cageFrameMat = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.5, roughness: 0.4 });
+for (let row = 0; row < 2; row++) {
+  for (let col = 0; col < 3; col++) {
+    const cx = row === 0 ? -20.2 : -13.4;
+    const cz = -7.5 + col * 6.5;
+    const cage = new THREE.Mesh(new THREE.BoxGeometry(3.8, 3.6, 5.2), cageFrameMat);
+    cage.position.set(cx, 1.8, cz);
+    cage.castShadow = true;
+    ngoGroup.add(cage);
+    // Cage front wire bars visual
+    const bars = new THREE.Mesh(
+      new THREE.BoxGeometry(0.15, 3.0, 4.6),
+      new THREE.MeshStandardMaterial({ color: 0x94a3b8, wireframe: true })
+    );
+    bars.position.set(row === 0 ? cx + 1.92 : cx - 1.92, 1.8, cz);
+    ngoGroup.add(bars);
+  }
+}
+// Yellow/black caution strip at Caged room entrance
+const cautionStrip = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.15, 4.2), new THREE.MeshStandardMaterial({ color: 0xfacc15 }));
+cautionStrip.position.set(-11, 0.22, 8.2);
+ngoGroup.add(cautionStrip);
+
+// --- V-SHAPED (BUTTERFLY) SOLAR ROOF ---
+// Walls at Y=10. Valley center at Z=0 (Y=10.4), outer eaves at Z=±12.8 rising to Y=15.6
+const roofGroup = new THREE.Group();
+ngoGroup.add(roofGroup);
+
+const roofSlopeLen = 13.8;
+const roofAngle = Math.atan2(5.2, 12.8); // ~22.1 deg
+const roofSlabMat = new THREE.MeshStandardMaterial({ color: 0x3b4859, roughness: 0.65 });
+
+const northRoof = new THREE.Mesh(new THREE.BoxGeometry(47.6, 0.5, roofSlopeLen), roofSlabMat);
+northRoof.position.set(0, 13.0, -6.4);
+northRoof.rotation.x = -roofAngle;
+northRoof.castShadow = true;
+northRoof.receiveShadow = true;
+roofGroup.add(northRoof);
+
+const southRoof = new THREE.Mesh(new THREE.BoxGeometry(47.6, 0.5, roofSlopeLen), roofSlabMat);
+southRoof.position.set(0, 13.0, 6.4);
+southRoof.rotation.x = roofAngle;
+southRoof.castShadow = true;
+southRoof.receiveShadow = true;
+roofGroup.add(southRoof);
+
+// Central valley gutter
+const gutter = new THREE.Mesh(new THREE.BoxGeometry(48.0, 0.45, 1.3), steelMat);
+gutter.position.set(0, 10.45, 0);
+roofGroup.add(gutter);
+
+// 20 Solar Modules (10 on north slope, 10 on south slope)
+const solarPanelMat = new THREE.MeshStandardMaterial({
+  color: 0x103468, metalness: 0.45, roughness: 0.22, emissive: 0x061936
+});
+const solarFrameMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.6, roughness: 0.3 });
+
+for (let i = 0; i < 10; i++) {
+  const px = -20.25 + i * 4.5;
+  // North slope module
+  const mN = new THREE.Mesh(new THREE.BoxGeometry(3.9, 0.22, 10.6), solarPanelMat);
+  mN.position.set(px, 13.38, -6.4);
+  mN.rotation.x = -roofAngle;
+  roofGroup.add(mN);
+  // South slope module
+  const mS = new THREE.Mesh(new THREE.BoxGeometry(3.9, 0.22, 10.6), solarPanelMat);
+  mS.position.set(px, 13.38, 6.4);
+  mS.rotation.x = roofAngle;
+  roofGroup.add(mS);
+}
+
+// NGO Alert Beacon on roof valley
+const beaconMat = new THREE.MeshStandardMaterial({
+  color: 0xf59e0b, emissive: 0xf59e0b, emissiveIntensity: 0.0, roughness: 0.25
+});
+const beaconDome = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.85, 1.3, 16), beaconMat);
+beaconDome.position.set(20.5, 11.2, 0);
+roofGroup.add(beaconDome);
+const beaconLight = new THREE.PointLight(0xf59e0b, 0, 26);
+beaconLight.position.set(20.5, 12.2, 0);
+roofGroup.add(beaconLight);
+
+// Battery & Charge Controller Box on North Back Wall
+const batBox = new THREE.Mesh(new THREE.BoxGeometry(4.6, 3.4, 1.3), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 }));
+batBox.position.set(0, 5.5, -12.6);
+ngoGroup.add(batBox);
+const ledGreen = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 8), new THREE.MeshBasicMaterial({ color: 0x22c55e }));
+ledGreen.position.set(-1.1, 6.2, -13.3);
+const ledTeal = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 8), new THREE.MeshBasicMaterial({ color: 0x1aa6b7 }));
+ledTeal.position.set(-0.3, 6.2, -13.3);
+ngoGroup.add(ledGreen, ledTeal);
+
+/* ============================================================================
+   6. ICE-CREAM-STICK BOUNDARY FENCE & TWO-LEAF GATE
+   Compound encloses NGO zone (X: -59 to -5.5, Z: -39 to -10.5)
+   ============================================================================ */
+const fenceGroup = new THREE.Group();
+world.add(fenceGroup);
+
+const stickColors = [0xdcb382, 0xd4a672, 0xe3be91, 0xc99963];
+const stickMats = stickColors.map(c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.78 }));
+
+function createCraftStick(h = 5.4, w = 0.75, t = 0.2) {
+  const mat = stickMats[Math.floor(Math.random() * stickMats.length)];
+  const g = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.BoxGeometry(w, h - w / 2, t), mat);
+  body.position.y = (h - w / 2) / 2;
+  body.castShadow = true;
+  const top = new THREE.Mesh(new THREE.CylinderGeometry(w / 2, w / 2, t, 10), mat);
+  top.rotation.x = Math.PI / 2;
+  top.position.y = h - w / 2;
+  g.add(body, top);
+  return g;
+}
+
+function buildFenceRun(x1, z1, x2, z2) {
+  const dx = x2 - x1, dz = z2 - z1;
+  const len = Math.hypot(dx, dz);
+  const angle = Math.atan2(dx, dz);
+  const run = new THREE.Group();
+  run.position.set(x1, 0, z1);
+  run.rotation.y = angle;
+
+  // Two horizontal rails
+  const railMat = stickMats[1];
+  const r1 = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.65, len), railMat);
+  r1.position.set(0, 1.6, len / 2);
+  const r2 = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.65, len), railMat);
+  r2.position.set(0, 3.8, len / 2);
+  run.add(r1, r2);
+
+  // Corner posts
+  [0, len].forEach(pz => {
+    const post = new THREE.Mesh(new THREE.BoxGeometry(1.1, 6.2, 1.1), stickMats[3]);
+    post.position.set(0, 3.1, pz);
+    post.castShadow = true;
+    run.add(post);
+  });
+
+  // Vertical pickets
+  const step = 1.15;
+  for (let d = 1.0; d < len - 0.6; d += step) {
+    const h = 5.1 + (Math.random() - 0.5) * 0.45;
+    const stick = createCraftStick(h);
+    stick.rotation.y = Math.PI / 2;
+    stick.position.set(0.18, 0, d);
+    run.add(stick);
+  }
+  fenceGroup.add(run);
+}
+
+// North, West, South fence runs
+buildFenceRun(-59, -39, -5.5, -39);
+buildFenceRun(-59, -39, -59, -10.5);
+buildFenceRun(-59, -10.5, -5.5, -10.5);
+// East fence run split by two-leaf gate (Z from -24 to -16 -> 8 cm opening)
+buildFenceRun(-5.5, -39, -5.5, -24);
+buildFenceRun(-5.5, -16, -5.5, -10.5);
+
+// Two-leaf swing gate on East boundary (hinged at Z=-24 and Z=-16)
+function buildGateLeaf(zHinge, dir) {
+  const leaf = new THREE.Group();
+  leaf.position.set(-5.5, 0, zHinge);
+  const rail1 = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.6, 3.8), stickMats[2]);
+  rail1.position.set(0, 1.6, dir * 1.9);
+  const rail2 = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.6, 3.8), stickMats[2]);
+  rail2.position.set(0, 3.8, dir * 1.9);
+  leaf.add(rail1, rail2);
+  for (let i = 0; i < 4; i++) {
+    const s = createCraftStick(5.2);
+    s.rotation.y = Math.PI / 2;
+    s.position.set(0.18, 0, dir * (0.55 + i * 0.92));
+    leaf.add(s);
+  }
+  fenceGroup.add(leaf);
+  return leaf;
+}
+const gateLeafNorth = buildGateLeaf(-24, 1);
+const gateLeafSouth = buildGateLeaf(-16, -1);
+
+/* ============================================================================
+   7. ANIMAL & HUMAN BUILDERS
+   ============================================================================ */
+function makeDog(color = 0xb87d4b, scale = 1, pose = 'stand') {
+  const g = new THREE.Group();
+  const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.78 });
+  const darkMat = new THREE.MeshStandardMaterial({ color: 0x261a12, roughness: 0.6 });
+
+  const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.75, 1.8, 6, 10), mat);
+  body.rotation.z = Math.PI / 2;
+  body.position.y = pose === 'lie' ? 0.75 : 1.75;
+  body.castShadow = true;
+  g.add(body);
+
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.72, 10, 10), mat);
+  head.position.set(1.35, pose === 'lie' ? 1.15 : 2.35, 0);
+  head.castShadow = true;
+  g.add(head);
+
+  const snout = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.45, 0.5), mat);
+  snout.position.set(1.9, pose === 'lie' ? 1.05 : 2.22, 0);
+  g.add(snout);
+
+  const nose = new THREE.Mesh(new THREE.SphereGeometry(0.14, 6, 6), darkMat);
+  nose.position.set(2.22, pose === 'lie' ? 1.15 : 2.32, 0);
+  g.add(nose);
+
+  [-0.45, 0.45].forEach(ez => {
+    const ear = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.65, 0.35), darkMat);
+    ear.position.set(1.25, pose === 'lie' ? 1.65 : 2.85, ez);
+    g.add(ear);
+  });
+
+  if (pose !== 'lie') {
+    [[-0.85, -0.4], [-0.85, 0.4], [0.85, -0.4], [0.85, 0.4]].forEach(([lx, lz]) => {
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.16, 1.4, 8), mat);
+      leg.position.set(lx, 0.7, lz);
+      leg.castShadow = true;
+      g.add(leg);
+    });
+  }
+  const tail = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.16, 1.0, 6), mat);
+  tail.position.set(-1.5, pose === 'lie' ? 0.95 : 2.1, 0);
+  tail.rotation.z = 0.65;
+  g.add(tail);
+
+  g.scale.setScalar(scale);
+  return g;
+}
+
+function makeCat(color = 0x475569, scale = 0.75) {
+  const cat = makeDog(color, scale, 'stand');
+  return cat;
+}
+
+function makePerson(shirtColor = 0x1aa6b7, pantsColor = 0x1e293b, holdingPhone = false) {
+  const g = new THREE.Group();
+  const skin = new THREE.MeshStandardMaterial({ color: 0xe8b48a, roughness: 0.7 });
+  const shirt = new THREE.MeshStandardMaterial({ color: shirtColor, roughness: 0.75 });
+  const pants = new THREE.MeshStandardMaterial({ color: pantsColor, roughness: 0.8 });
+
+  [-0.35, 0.35].forEach(lx => {
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.22, 2.7, 8), pants);
+    leg.position.set(lx, 1.35, 0);
+    leg.castShadow = true;
+    g.add(leg);
+  });
+  const torso = new THREE.Mesh(new THREE.BoxGeometry(1.4, 2.3, 0.8), shirt);
+  torso.position.y = 3.85;
+  torso.castShadow = true;
+  g.add(torso);
+
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.58, 12, 12), skin);
+  head.position.y = 5.65;
+  head.castShadow = true;
+  g.add(head);
+
+  if (holdingPhone) {
+    const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.16, 2.1, 8), shirt);
+    arm.position.set(0.85, 4.45, 0.45);
+    arm.rotation.z = Math.PI / 2.4;
+    g.add(arm);
+
+    const phone = new THREE.Mesh(
+      new THREE.BoxGeometry(0.18, 0.9, 0.52),
+      new THREE.MeshStandardMaterial({ color: 0x0f172a, emissive: 0x38bdf8, emissiveIntensity: 0.6 })
+    );
+    phone.position.set(1.85, 4.75, 0.45);
+    g.add(phone);
+  }
+  return g;
+}
+
+/* ============================================================================
+   8. FEEDING AREA (Z: -10..+10) & PLAYGROUND (Z: +10..+40)
+   ============================================================================ */
+// 3 Feeding stations with mats, food & water bowls, dogs, cat
+const bowlMatFood = new THREE.MeshStandardMaterial({ color: 0xe87a24 });
+const bowlMatWater = new THREE.MeshStandardMaterial({ color: 0x1aa6b7 });
+const matPad = new THREE.MeshStandardMaterial({ color: 0x64748b });
+
+[-46, -33, -20].forEach((fx, idx) => {
+  const pad = new THREE.Mesh(new THREE.BoxGeometry(5.5, 0.12, 3.2), matPad);
+  pad.position.set(fx, 0.12, -2.5);
+  world.add(pad);
+
+  const b1 = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.95, 0.55, 14), bowlMatFood);
+  b1.position.set(fx - 1.2, 0.4, -2.5);
+  const b2 = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.95, 0.55, 14), bowlMatWater);
+  b2.position.set(fx + 1.2, 0.4, -2.5);
+  world.add(b1, b2);
+
+  const d = makeDog(idx === 1 ? 0x5c4033 : 0xd49b5a, 0.95);
+  d.position.set(fx - 1.0, 0, 0.5);
+  d.rotation.y = Math.PI / 2;
+  world.add(d);
+});
+const feedCat = makeCat(0xf97316, 0.72);
+feedCat.position.set(-14, 0, -4.5);
+world.add(feedCat);
+
+// Water station tank + Craft-stick shaded canopy
+const tank = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.2, 4.8, 16), new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.35 }));
+tank.position.set(-54, 2.4, -5.5);
+tank.castShadow = true;
+world.add(tank);
+
+const canopy = new THREE.Group();
+canopy.position.set(-51, 0, 4.2);
+[[-4, -3], [4, -3], [-4, 3], [4, 3]].forEach(([px, pz]) => {
+  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 6.2, 8), stickMats[3]);
+  post.position.set(px, 3.1, pz);
+  canopy.add(post);
+});
+for (let s = -4.2; s <= 4.2; s += 1.05) {
+  const slat = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.2, 7.2), stickMats[0]);
+  slat.position.set(s, 6.25, 0);
+  slat.castShadow = true;
+  canopy.add(slat);
+}
+// Food bins under canopy
+const bin1 = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.1, 2.6, 12), new THREE.MeshStandardMaterial({ color: 0x16a34a }));
+bin1.position.set(-1.5, 1.3, 0);
+const bin2 = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.4, 1.8), new THREE.MeshStandardMaterial({ color: 0xd97706 }));
+bin2.position.set(1.6, 0.7, 0);
+canopy.add(bin1, bin2);
+world.add(canopy);
+
+// --- Playground Props (Z: +10..+40) ---
+// Rubber running track loop
+const trackMat = new THREE.MeshStandardMaterial({ color: 0xc96a48, roughness: 0.85 });
+const trackRing = new THREE.Mesh(new THREE.RingGeometry(9.5, 13.5, 36), trackMat);
+trackRing.rotation.x = -Math.PI / 2;
+trackRing.scale.set(1.65, 0.92, 1);
+trackRing.position.set(-32.5, 0.12, 25);
+trackRing.receiveShadow = true;
+world.add(trackRing);
+
+// Animated Seesaw with two puppies
+const seesawPivot = new THREE.Group();
+seesawPivot.position.set(-34, 1.6, 25);
+const fulcrum = new THREE.Mesh(new THREE.ConeGeometry(1.3, 1.7, 4), new THREE.MeshStandardMaterial({ color: 0x0b2a4a }));
+fulcrum.position.set(-34, 0.85, 25);
+world.add(fulcrum);
+
+const plank = new THREE.Mesh(new THREE.BoxGeometry(11, 0.35, 1.6), new THREE.MeshStandardMaterial({ color: 0xf59e0b }));
+plank.castShadow = true;
+seesawPivot.add(plank);
+const pup1 = makeDog(0xfde68a, 0.65); pup1.position.set(-4.2, 0.18, 0);
+const pup2 = makeDog(0x92400e, 0.65); pup2.position.set(4.2, 0.18, 0); pup2.rotation.y = Math.PI;
+seesawPivot.add(pup1, pup2);
+world.add(seesawPivot);
+
+// Agility Tunnel
+const tunnel = new THREE.Mesh(
+  new THREE.CylinderGeometry(2.1, 2.1, 8.5, 18, 1, true),
+  new THREE.MeshStandardMaterial({ color: 0x1aa6b7, side: THREE.DoubleSide, roughness: 0.6 })
+);
+tunnel.rotation.z = Math.PI / 2;
+tunnel.position.set(-46, 2.0, 17);
+tunnel.castShadow = true;
+world.add(tunnel);
+const peekPup = makeDog(0xffffff, 0.62);
+peekPup.position.set(-41.5, 0, 17);
+world.add(peekPup);
+
+// Hurdles & Weave Poles
+[-22, -16].forEach(hx => {
+  const hBar = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.3, 4.2), new THREE.MeshStandardMaterial({ color: 0xffffff }));
+  hBar.position.set(hx, 2.2, 17);
+  const p1 = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 2.6, 8), new THREE.MeshStandardMaterial({ color: 0xe87a24 }));
+  p1.position.set(hx, 1.3, 15.0);
+  const p2 = p1.clone(); p2.position.z = 19.0;
+  world.add(hBar, p1, p2);
+});
+for (let w = 0; w < 5; w++) {
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 3.8, 8), new THREE.MeshStandardMaterial({ color: w % 2 ? 0x1aa6b7 : 0xe87a24 }));
+  pole.position.set(-48 + w * 2.5, 1.9, 34);
+  world.add(pole);
+}
+// Animated puppy chasing a red ball
+const ballMesh = new THREE.Mesh(new THREE.SphereGeometry(0.6, 12, 12), new THREE.MeshStandardMaterial({ color: 0xd63638 }));
+const chasePup = makeDog(0xd97706, 0.72);
+world.add(ballMesh, chasePup);
+
+/* ============================================================================
+   9. STREET SCENE: RESCUE VAN, SCANNER PERSON, INJURED TOY DOG, STREET LAMPS
+   ============================================================================ */
+// --- Rescue Van ---
+const vanGroup = new THREE.Group();
+const VAN_HOME = new THREE.Vector3(3.2, 0, -20);
+vanGroup.position.copy(VAN_HOME);
+world.add(vanGroup);
+
+const vanBody = new THREE.Mesh(new THREE.BoxGeometry(5.6, 4.4, 12.2), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.35 }));
+vanBody.position.y = 3.0;
+vanBody.castShadow = true;
+vanGroup.add(vanBody);
+
+const vanStripe = new THREE.Mesh(new THREE.BoxGeometry(5.72, 1.1, 12.3), new THREE.MeshStandardMaterial({ color: 0x1aa6b7 }));
+vanStripe.position.y = 2.4;
+vanGroup.add(vanStripe);
+
+const vanWindshield = new THREE.Mesh(new THREE.BoxGeometry(5.0, 1.8, 0.3), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.15 }));
+vanWindshield.position.set(0, 3.8, 6.02);
+vanGroup.add(vanWindshield);
+
+// Red crosses on van sides
+[-2.86, 2.86].forEach(sx => {
+  const c1 = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.5, 0.45), redMat);
+  c1.position.set(sx, 3.9, -1.5);
+  const c2 = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.45, 1.5), redMat);
+  c2.position.set(sx, 3.9, -1.5);
+  vanGroup.add(c1, c2);
+});
+
+// Flashing roof light bar
+const vanLightRed = new THREE.MeshStandardMaterial({ color: 0xd63638, emissive: 0xd63638, emissiveIntensity: 0.1 });
+const vanLightBlue = new THREE.MeshStandardMaterial({ color: 0x2563eb, emissive: 0x2563eb, emissiveIntensity: 0.1 });
+const barR = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.55, 0.9), vanLightRed);
+barR.position.set(-0.9, 5.45, 2.5);
+const barB = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.55, 0.9), vanLightBlue);
+barB.position.set(0.9, 5.45, 2.5);
+vanGroup.add(barR, barB);
+
+// Wheels
+const wheelMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.85 });
+[[-2.5, 3.6], [2.5, 3.6], [-2.5, -3.6], [2.5, -3.6]].forEach(([wx, wz]) => {
+  const wh = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.15, 0.8, 16), wheelMat);
+  wh.rotation.z = Math.PI / 2;
+  wh.position.set(wx, 1.15, wz);
+  vanGroup.add(wh);
+});
+
+// --- Passer-by clicking photo on East footpath ---
+const scannerPerson = makePerson(0x1aa6b7, 0x1e293b, true);
+scannerPerson.position.set(17.8, 0.15, 14);
+scannerPerson.rotation.y = Math.PI; // facing west toward injured dog on carriageway
+world.add(scannerPerson);
+
+// Camera flash light
+const cameraFlashLight = new THREE.PointLight(0xffffff, 0, 22);
+cameraFlashLight.position.set(16.0, 5.0, 14);
+world.add(cameraFlashLight);
+
+// --- Injured Soft-Toy Dog on carriageway ---
+const DOG_ROAD_POS = new THREE.Vector3(11.5, 0.1, 14);
+const injuredDog = makeDog(0xc48b5a, 1.05, 'lie');
+injuredDog.position.copy(DOG_ROAD_POS);
+injuredDog.rotation.y = 0.4;
+// White head & leg bandages + safe red wound pad
+const bandageMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 });
+const headBandage = new THREE.Mesh(new THREE.TorusGeometry(0.74, 0.15, 8, 16), bandageMat);
+headBandage.position.set(1.35, 1.25, 0);
+headBandage.rotation.y = Math.PI / 2;
+const woundPad = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.18, 0.55), redMat);
+woundPad.position.set(0.1, 1.48, 0.25);
+injuredDog.add(headBandage, woundPad);
+world.add(injuredDog);
+
+// Green simulated AI scan ring over dog
+const scanRing = new THREE.Mesh(
+  new THREE.RingGeometry(1.8, 2.3, 28),
+  new THREE.MeshBasicMaterial({ color: 0x22c55e, side: THREE.DoubleSide, transparent: true, opacity: 0.85 })
+);
+scanRing.rotation.x = -Math.PI / 2;
+scanRing.position.set(DOG_ROAD_POS.x, 0.2, DOG_ROAD_POS.z);
+scanRing.visible = false;
+world.add(scanRing);
+
+// Red map pin floating over injured dog during demo
+const mapPinGroup = new THREE.Group();
+mapPinGroup.position.set(DOG_ROAD_POS.x, 5.5, DOG_ROAD_POS.z);
+const pinHead = new THREE.Mesh(new THREE.SphereGeometry(1.1, 14, 14), redMat);
+pinHead.position.y = 1.4;
+const pinTip = new THREE.Mesh(new THREE.ConeGeometry(1.05, 2.2, 14), redMat);
+pinTip.rotation.x = Math.PI;
+mapPinGroup.add(pinHead, pinTip);
+mapPinGroup.visible = false;
+world.add(mapPinGroup);
+
+// --- Street Lamps & Road Sign ---
+const streetLampBulbs = [];
+const streetLampLights = [];
+
+function addStreetLamp(x, z, rotY = 0) {
+  const g = new THREE.Group();
+  g.position.set(x, 0.1, z);
+  g.rotation.y = rotY;
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.28, 9.2, 8), new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.6 }));
+  pole.position.y = 4.6;
+  pole.castShadow = true;
+  const arm = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.2, 0.2), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
+  arm.position.set(1.0, 9.1, 0);
+  const bulbMat = new THREE.MeshStandardMaterial({ color: 0xfff3c4, emissive: 0xffb703, emissiveIntensity: 0 });
+  const bulb = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.25, 0.5), bulbMat);
+  bulb.position.set(1.9, 8.95, 0);
+  g.add(pole, arm, bulb);
+  streetLampBulbs.push(bulbMat);
+
+  const pt = new THREE.PointLight(0xffcf70, 0, 26, 1.6);
+  pt.position.set(1.9, 8.2, 0);
+  g.add(pt);
+  streetLampLights.push(pt);
+  world.add(g);
+}
+
+[-30, -8, 12, 32].forEach(z => addStreetLamp(-3.2, z, 0));
+[-28, -4, 18, 34].forEach(z => addStreetLamp(18.2, z, Math.PI));
+addStreetLamp(32, 0.6, Math.PI / 2);
+addStreetLamp(48, 9.4, -Math.PI / 2);
+addStreetLamp(25, 16, 0);
+
+// "SLOW - ANIMALS" warning sign
+const signPost = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 6.2, 8), steelMat);
+signPost.position.set(17.5, 3.1, 22);
+const signPlate = new THREE.Mesh(new THREE.BoxGeometry(0.2, 2.4, 2.4), new THREE.MeshStandardMaterial({ map: roadSignTex }));
+signPlate.position.set(17.5, 5.8, 22);
+world.add(signPost, signPlate);
+
+/* ============================================================================
+   10. RIGHT ZONE: HOUSING AREA, OPTIONAL POLICE & VET, SMALL PARK (21 x 14 cm)
+   ============================================================================ */
+const houseWindowMats = [];
+
+function makeBuilding(w, h, d, wallColor, roofColor, labelType = null) {
+  const g = new THREE.Group();
+  const base = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ color: wallColor, roughness: 0.78 }));
+  base.position.y = h / 2;
+  base.castShadow = true;
+  base.receiveShadow = true;
+  g.add(base);
+
+  // Pitched roof
+  const roof = new THREE.Mesh(
+    new THREE.ConeGeometry(Math.max(w, d) * 0.74, 3.4, 4),
+    new THREE.MeshStandardMaterial({ color: roofColor, roughness: 0.7 })
+  );
+  roof.position.y = h + 1.65;
+  roof.rotation.y = Math.PI / 4;
+  roof.castShadow = true;
+  g.add(roof);
+
+  // Glowing windows
+  const winMat = new THREE.MeshStandardMaterial({ color: 0x334155, emissive: 0xffd166, emissiveIntensity: 0 });
+  houseWindowMats.push(winMat);
+  [-w * 0.25, w * 0.25].forEach(wx => {
+    const win = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.8, d + 0.15), winMat);
+    win.position.set(wx, h * 0.55, 0);
+    g.add(win);
+  });
+
+  if (labelType === 'police') {
+    const pBar = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.6, 0.8), new THREE.MeshStandardMaterial({ color: 0x1d4ed8, emissive: 0x1d4ed8, emissiveIntensity: 0.6 }));
+    pBar.position.set(0, h + 3.4, 0);
+    g.add(pBar);
+  } else if (labelType === 'vet') {
+    const vCross1 = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.55, 0.3), new THREE.MeshStandardMaterial({ color: 0x16a34a }));
+    vCross1.position.set(0, h + 3.6, 0);
+    const vCross2 = new THREE.Mesh(new THREE.BoxGeometry(0.55, 2.0, 0.3), new THREE.MeshStandardMaterial({ color: 0x16a34a }));
+    vCross2.position.set(0, h + 3.6, 0);
+    g.add(vCross1, vCross2);
+  }
+  return g;
+}
+
+// 4 Houses in two rows facing housing lane (Z = -20)
+const houseColors = [0xf5d0a9, 0xead2ac, 0xe6ccb2, 0xf3d5b5];
+const roofColors = [0xb45309, 0x9a3412, 0x7c2d12, 0xb91c1c];
+[[27, -31], [39, -31], [27, -9], [39, -9]].forEach(([hx, hz], i) => {
+  const house = makeBuilding(8.2, 6.2, 7.6, houseColors[i], roofColors[i]);
+  house.position.set(hx, 0, hz);
+  world.add(house);
+});
+
+// Optional Police Station & Vet Clinic
+const optionalBuildings = new THREE.Group();
+const policeStation = makeBuilding(8.8, 6.8, 7.8, 0xdbeafe, 0x1e3a8a, 'police');
+policeStation.position.set(52, 0, -31);
+const vetClinic = makeBuilding(8.8, 6.8, 7.8, 0xdcfce7, 0x14532d, 'vet');
+vetClinic.position.set(52, 0, -9);
+optionalBuildings.add(policeStation, vetClinic);
+world.add(optionalBuildings);
+
+// Small Park (21 x 14 cm at X: 22..43, Z: 13..27 -> center X=32.5, Z=20)
+const parkPad = new THREE.Mesh(new THREE.BoxGeometry(21, 0.16, 14), new THREE.MeshStandardMaterial({ color: 0x5ca13e, roughness: 0.9 }));
+parkPad.position.set(32.5, 0.12, 20);
+parkPad.receiveShadow = true;
+world.add(parkPad);
+
+// Pond
+const pond = new THREE.Mesh(
+  new THREE.CylinderGeometry(3.4, 3.4, 0.22, 24),
+  new THREE.MeshStandardMaterial({ color: 0x29b6f6, roughness: 0.15, metalness: 0.2 })
+);
+pond.scale.set(1.25, 1, 0.85);
+pond.position.set(28.5, 0.16, 19);
+world.add(pond);
+
+// Park Bench & Swing Frame
+const bench = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.9, 1.3), stickMats[2]);
+bench.position.set(36.5, 0.55, 16.5);
+world.add(bench);
+
+const swingFrame = new THREE.Group();
+swingFrame.position.set(37.5, 0, 23.5);
+const topBar = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 4.2, 8), new THREE.MeshStandardMaterial({ color: 0xe87a24 }));
+topBar.rotation.z = Math.PI / 2;
+topBar.position.y = 4.2;
+swingFrame.add(topBar);
+[-1.9, 1.9].forEach(sx => {
+  const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 4.4, 8), new THREE.MeshStandardMaterial({ color: 0x0b2a4a }));
+  leg.position.set(sx, 2.1, 0);
+  swingFrame.add(leg);
+});
+world.add(swingFrame);
+
+// Trees & Bushes across Housing & Park
+function addTree(x, z, s = 1) {
+  const t = new THREE.Group();
+  t.position.set(x, 0, z);
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.35 * s, 0.5 * s, 3.4 * s, 8), new THREE.MeshStandardMaterial({ color: 0x6b4226 }));
+  trunk.position.y = 1.7 * s;
+  trunk.castShadow = true;
+  const crown = new THREE.Mesh(new THREE.DodecahedronGeometry(2.3 * s, 1), new THREE.MeshStandardMaterial({ color: 0x3b7a2a, roughness: 0.85 }));
+  crown.position.y = 4.6 * s;
+  crown.castShadow = true;
+  t.add(trunk, crown);
+  world.add(t);
+}
+[[33, -32, 0.9], [33, -8, 0.9], [46, -20, 1.05], [24, 24.5, 1.0], [41, 15, 0.95], [52, 22, 1.15], [48, 33, 1.0]].forEach(p => addTree(...p));
+
+/* ============================================================================
+   11. 13 HOTSPOT PINS + DIMENSION LABELS
+   ============================================================================ */
+const POIS = [
+  { id: 1, name: 'NGO building', view: 'ngo', pos: [-33, 13, -25], desc: '46 × 24 cm MDF building with a V-shaped butterfly roof, double entrance doors under a PAWLIVE NGO sign, and five interior rooms.' },
+  { id: 2, name: 'Solar roof & battery', view: 'overview', pos: [-33, 15.5, -33], desc: 'Twenty solar modules across both V-roof slopes plus a battery and charge-controller box with status lights on the back wall.' },
+  { id: 3, name: 'Stick boundary', view: 'front', pos: [-5.5, 6.2, -20], desc: 'Craft-stick fence with rounded vertical pickets, horizontal rails, corner posts, and a two-leaf swing gate facing the road.' },
+  { id: 4, name: 'Feeding area', view: 'feeding', pos: [-33, 4.5, 0], desc: '20 cm deep paved zone with three feeding stations, dogs, a cat, a water tank, and a craft-stick canopy over food bins.' },
+  { id: 5, name: 'Playground', view: 'playground', pos: [-33, 5.0, 25], desc: '30 cm deep turf zone with a running track, seesaw with puppies, agility tunnel, hurdles, weave poles, and playful animals.' },
+  { id: 6, name: 'Rescue van', view: 'road', pos: [3.2, 6.2, -20], desc: 'White Pawlive rescue van with red cross markings and flashing roof light bar, parked near the NGO gate.' },
+  { id: 7, name: 'Click to Help scanner', view: 'road', pos: [17.8, 6.8, 14], desc: 'A passer-by on the footpath photographing the injured toy dog with the Pawlive Scanner to send an instant alert.' },
+  { id: 8, name: 'Injured toy dog', view: 'road', pos: [11.5, 3.2, 14], desc: 'Soft toy dog on the road with head bandage and washable wound pad—no real animal is hurt or used.' },
+  { id: 9, name: 'Street lamps', view: 'front', pos: [18.2, 9.8, -4], desc: 'Lamps along both footpaths, side road, and park. Toggle Night mode in Controls to light them up.' },
+  { id: 10, name: 'Housing area', view: 'housing', pos: [33, 9.5, -20], desc: 'Four pitched-roof houses in two rows facing a paved lane with trees between them.' },
+  { id: 11, name: 'Police & vet (opt)', view: 'housing', pos: [52, 10.5, -20], desc: 'Optional nearby police station and veterinary clinic that Pawlive can coordinate with.' },
+  { id: 12, name: 'Small park', view: 'park', pos: [32.5, 6.5, 20], desc: '21 × 14 cm park with a pond, bench, swing frame, and trees beside an open lawn.' },
+  { id: 13, name: 'Main road & crossing', view: 'road', pos: [7.5, 2.5, 5], desc: '25 cm wide main road (4 cm footpaths + 17 cm carriageway) with zebra crossing and SLOW – ANIMALS sign.' }
+];
+
+const DIMS = [
+  { text: '120 cm board width', pos: [0, 2.5, -41.5] },
+  { text: '80 cm depth', pos: [-62, 2.5, 0] },
+  { text: 'Left zone: 55 cm', pos: [-32.5, 2.5, 41.5] },
+  { text: 'Road: 25 cm', pos: [7.5, 2.5, 41.5] },
+  { text: 'Right zone: 40 cm', pos: [40, 2.5, 41.5] },
+  { text: 'NGO: 46 × 24 cm', pos: [-33, 17, -25] }
+];
+
+const pinElements = [];
+POIS.forEach(p => {
+  const btn = document.createElement('button');
+  btn.className = 'pin';
+  btn.innerHTML = `<span>${p.id}</span><span class="lbl">${p.name}</span>`;
+  btn.setAttribute('aria-label', `${p.id}. ${p.name}`);
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    selectPoi(p);
+  });
+  hotspotsEl.appendChild(btn);
+  pinElements.push({ el: btn, vec: new THREE.Vector3(...p.pos), poi: p, isDim: false });
+
+  // Jump button below viewer
+  const jb = document.createElement('button');
+  jb.innerHTML = `<span>${p.id}</span>${p.name}`;
+  jb.addEventListener('click', () => selectPoi(p));
+  jumpEl.appendChild(jb);
+});
+
+const dimElements = [];
+DIMS.forEach(d => {
+  const el = document.createElement('div');
+  el.className = 'pin dim-pin';
+  el.textContent = d.text;
+  el.hidden = true;
+  hotspotsEl.appendChild(el);
+  dimElements.push({ el, vec: new THREE.Vector3(...d.pos), isDim: true });
+});
+
+function selectPoi(p) {
+  pinElements.forEach(item => item.el.classList.toggle('active', item.poi.id === p.id));
+  poiCard.hidden = false;
+  poiCard.innerHTML = `<header><h3><span>${p.id}</span>${p.name}</h3><button id="poi-close" aria-label="Close">×</button></header><p>${p.desc}</p>`;
+  document.getElementById('poi-close').onclick = () => {
+    poiCard.hidden = true;
+    pinElements.forEach(item => item.el.classList.remove('active'));
+  };
+  if (p.view && VIEWS[p.view]) flyTo(p.view);
+}
+
+/* ============================================================================
+   12. CAMERA PRESETS & CONTROLS
+   ============================================================================ */
+const VIEWS = {
+  overview:   { pos: [18, 86, 108], target: [0, 4, 2] },
+  top:        { pos: [0, 148, 0.5], target: [0, 0, 0] },
+  front:      { pos: [88, 42, 4], target: [-6, 6, -4] },
+  ngo:        { pos: [-14, 38, -2], target: [-33, 5, -25], autoLift: true },
+  feeding:    { pos: [-14, 28, 16], target: [-33, 2, 0] },
+  playground: { pos: [-16, 30, 48], target: [-33, 2, 25] },
+  road:       { pos: [34, 26, 26], target: [11, 2, 10] },
+  housing:    { pos: [66, 36, -2], target: [40, 4, -20] },
+  park:       { pos: [54, 28, 44], target: [34, 2, 22] }
+};
+
+let camAnim = null;
+function flyTo(key) {
+  const v = VIEWS[key];
+  if (!v) return;
+  document.querySelectorAll('.view-btn').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === key)));
+  camAnim = {
+    fromPos: camera.position.clone(),
+    toPos: new THREE.Vector3(...v.pos),
+    fromTgt: controls.target.clone(),
+    toTgt: new THREE.Vector3(...v.target),
+    t: 0
+  };
+  if (v.autoLift && roofMode === 'on') setRoofMode('lift');
+}
+
+document.querySelectorAll('.view-btn').forEach(btn => {
+  btn.addEventListener('click', () => flyTo(btn.dataset.view));
+});
+
+// Controls Panel Toggles
+const panelToggle = document.getElementById('panel-toggle');
+const panel = document.getElementById('panel');
+panelToggle.addEventListener('click', () => {
+  const open = panel.classList.toggle('open');
+  panelToggle.setAttribute('aria-expanded', String(open));
+});
+
+let roofMode = 'on';
+let roofTargetY = 0;
+function setRoofMode(mode) {
+  roofMode = mode;
+  document.querySelectorAll('[data-roof]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.roof === mode)));
+  roofGroup.visible = mode !== 'off';
+  roofTargetY = mode === 'lift' ? 14 : 0;
+}
+document.querySelectorAll('[data-roof]').forEach(b => b.addEventListener('click', () => setRoofMode(b.dataset.roof)));
+
+document.getElementById('t-cut').addEventListener('change', (e) => {
+  cutawayWalls.forEach(w => { w.visible = !e.target.checked; });
+});
+
+let isNight = false;
+function setNight(night) {
+  isNight = night;
+  document.getElementById('t-night').checked = night;
+  scene.background = (night ? NIGHT_BG : DAY_BG).clone();
+  scene.fog.color.copy(scene.background);
+  hemiLight.intensity = night ? 0.25 : 1.05;
+  sunLight.intensity = night ? 0.12 : 1.75;
+  fillLight.intensity = night ? 0.15 : 0.45;
+  streetLampBulbs.forEach(m => { m.emissiveIntensity = night ? 2.2 : 0; });
+  streetLampLights.forEach(l => { l.intensity = night ? 18 : 0; });
+  houseWindowMats.forEach(m => { m.emissiveIntensity = night ? 1.4 : 0; });
+  ngoInteriorLights.forEach(l => { l.intensity = night ? 14 : 0; });
+  signBoard.material.emissiveIntensity = night ? 1.1 : 0.08;
+}
+document.getElementById('t-night').addEventListener('change', (e) => setNight(e.target.checked));
+
+document.getElementById('t-labels').addEventListener('change', (e) => {
+  hotspotsEl.classList.toggle('show-labels', e.target.checked);
+});
+document.getElementById('t-dims').addEventListener('change', (e) => {
+  dimElements.forEach(d => { d.el.hidden = !e.target.checked; });
+});
+document.getElementById('t-opt').addEventListener('change', (e) => {
+  optionalBuildings.visible = e.target.checked;
+});
+document.getElementById('t-auto').addEventListener('change', (e) => {
+  controls.autoRotate = e.target.checked;
+  controls.autoRotateSpeed = 1.2;
+});
+document.getElementById('t-shadow').addEventListener('change', (e) => {
+  renderer.shadowMap.enabled = e.target.checked;
+  sunLight.castShadow = e.target.checked;
+});
+
+// Save Image & Fullscreen
+document.getElementById('btn-shot').addEventListener('click', () => {
+  renderer.render(scene, camera);
+  const link = document.createElement('a');
+  link.download = 'pawlive-smart-ngo-3d.png';
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+});
+document.getElementById('btn-full').addEventListener('click', () => {
+  if (!document.fullscreenElement) stage.requestFullscreen().catch(() => {});
+  else document.exitFullscreen().catch(() => {});
+});
+
+/* ============================================================================
+   13. INTERACTIVE "CLICK TO HELP" 33-SECOND STORYBOARD DEMO
+   ============================================================================ */
+const DEMO_STEPS = [
+  { t: 0,  label: '1. Spotted',    scr: 'Open Scanner', chip: 'NO CASE', cls: 'none', title: '1 · Spotted on the road', text: 'A passer-by sees an injured toy dog lying on the road and stops safely on the footpath.' },
+  { t: 3,  label: '2. Photo',      scr: 'Photo Captured', chip: 'SCANNING', cls: 'scan', title: '2 · Photo clicked', text: 'They open Pawlive Scanner and take a photo. The camera flashes and attaches the location.' },
+  { t: 6,  label: '3. Analysis',   scr: 'Analyzing injury…', chip: 'SIMULATED', cls: 'scan', title: '3 · Injury analysis (simulated)', text: 'A green scan sweeps over the dog. At the stall, this step plays a scripted assessment.' },
+  { t: 10, label: '4. Reported',   scr: 'PL-0001 · HIGH', chip: 'REPORTED', cls: 'high', title: '4 · Case PL-0001 reported', text: 'A red pin marks the dog, the NGO lobby screen shows PL-0001 (HIGH), and the roof beacon flashes.' },
+  { t: 14, label: '5. Accepted',   scr: 'NGO Accepted', chip: 'ACCEPTED', cls: 'high', title: '5 · NGO accepts case', text: 'The NGO accepts the alert. The passer-by sees confirmation on their phone and can leave.' },
+  { t: 17, label: '6. On the way', scr: 'Van Dispatched', chip: 'ON THE WAY', cls: 'high', title: '6 · Rescue van on the way', text: 'The Pawlive rescue van leaves the NGO with red and blue lights flashing toward the map pin.' },
+  { t: 22, label: '7. Reached',    scr: 'Animal Picked Up', chip: 'REACHED', cls: 'scan', title: '7 · Reached & returning', text: 'The dog is safely loaded into the van. The van returns and the stick boundary gate swings open.' },
+  { t: 27, label: '8. Treated',    scr: 'In Treatment Room', chip: 'TREATED', cls: 'ok', title: '8 · Emergency treatment', text: 'The V-roof lifts to reveal the dog on the steel table inside the emergency treatment room.' },
+  { t: 30, label: '9. Closed',     scr: 'Case PL-0001 Closed', chip: 'CLOSED', cls: 'ok', title: '9 · Recovering & case closed', text: 'The dog rests comfortably in the feeding area, and case PL-0001 is marked Closed.' }
+];
+
+const demoBtn = document.getElementById('demo-btn');
+const demoCard = document.getElementById('demo-card');
+const demoScrub = document.getElementById('demo-scrub');
+const demoTimeEl = document.getElementById('demo-time');
+const demoPlayBtn = document.getElementById('demo-play');
+const demoStepsList = document.getElementById('demo-steps');
+
+DEMO_STEPS.forEach((s, idx) => {
+  const li = document.createElement('li');
+  li.textContent = s.label;
+  li.addEventListener('click', () => { demoTime = s.t + 0.1; updateDemo(demoTime); });
+  demoStepsList.appendChild(li);
+});
+
+let demoActive = false;
+let demoPlaying = false;
+let demoTime = 0;
+let lastDashStep = -1;
+
+function openDemo() {
+  demoActive = true;
+  demoPlaying = true;
+  demoTime = 0;
+  demoCard.hidden = false;
+  poiCard.hidden = true;
+  demoBtn.setAttribute('aria-pressed', 'true');
+  demoBtn.textContent = '■ Stop Click to Help demo';
+  demoPlayBtn.textContent = 'Pause';
+  flyTo('road');
+  updateDemo(0);
+}
+
+function closeDemo() {
+  demoActive = false;
+  demoPlaying = false;
+  demoCard.hidden = true;
+  demoBtn.setAttribute('aria-pressed', 'false');
+  demoBtn.textContent = '▶ Run Click to Help demo';
+  // Reset props to default resting positions
+  vanGroup.position.copy(VAN_HOME);
+  vanGroup.rotation.y = 0;
+  injuredDog.position.copy(DOG_ROAD_POS);
+  injuredDog.rotation.set(0, 0.4, 0);
+  injuredDog.visible = true;
+  scanRing.visible = false;
+  mapPinGroup.visible = false;
+  gateLeafNorth.rotation.y = 0;
+  gateLeafSouth.rotation.y = 0;
+  beaconMat.emissiveIntensity = 0;
+  beaconLight.intensity = 0;
+  vanLightRed.emissiveIntensity = 0.1;
+  vanLightBlue.emissiveIntensity = 0.1;
+  drawDashboardScreen('IDLE · MONITORING', '#1d8a56', 'Ready for incoming alerts');
+  lastDashStep = -1;
+}
+
+demoBtn.addEventListener('click', () => demoActive ? closeDemo() : openDemo());
+document.getElementById('demo-close').addEventListener('click', closeDemo);
+demoPlayBtn.addEventListener('click', () => {
+  demoPlaying = !demoPlaying;
+  demoPlayBtn.textContent = demoPlaying ? 'Pause' : 'Play';
+});
+document.getElementById('demo-restart').addEventListener('click', () => {
+  demoTime = 0;
+  demoPlaying = true;
+  demoPlayBtn.textContent = 'Pause';
+});
+demoScrub.addEventListener('input', (e) => {
+  demoTime = parseFloat(e.target.value);
+  updateDemo(demoTime);
+});
+
+function lerpVec(a, b, t) {
+  return new THREE.Vector3().lerpVectors(a, b, Math.max(0, Math.min(1, t)));
+}
+
+function updateDemo(t) {
+  demoScrub.value = t.toFixed(1);
+  demoTimeEl.textContent = `${t.toFixed(1)} s / 33 s`;
+
+  // Determine active step
+  let stepIdx = 0;
+  for (let i = 0; i < DEMO_STEPS.length; i++) {
+    if (t >= DEMO_STEPS[i].t) stepIdx = i;
+  }
+  const st = DEMO_STEPS[stepIdx];
+  document.getElementById('demo-title').textContent = st.title;
+  document.getElementById('demo-text').textContent = st.text;
+  document.getElementById('demo-screen-line').textContent = st.scr;
+  const chip = document.getElementById('demo-chip');
+  chip.textContent = st.chip;
+  chip.className = `urg ${st.cls}`;
+  Array.from(demoStepsList.children).forEach((li, i) => li.classList.toggle('cur', i === stepIdx));
+
+  if (stepIdx !== lastDashStep) {
+    lastDashStep = stepIdx;
+    const col = st.cls === 'high' ? '#d63638' : st.cls === 'ok' ? '#1d8a56' : '#128290';
+    drawDashboardScreen(st.chip, col, st.scr);
+  }
+
+  // Camera flash (t: 3..4.2)
+  cameraFlashLight.intensity = (t >= 3 && t <= 4.2) ? Math.sin(((t - 3) / 1.2) * Math.PI) * 35 : 0;
+
+  // Simulated green scan ring (t: 6..10)
+  scanRing.visible = t >= 6 && t < 10;
+  if (scanRing.visible) {
+    const s = 0.8 + 0.35 * Math.sin(t * 6);
+    scanRing.scale.set(s, s, 1);
+  }
+
+  // Red map pin & NGO roof beacon (t: 10..27)
+  mapPinGroup.visible = t >= 10 && t < 23.5;
+  mapPinGroup.position.y = 5.5 + Math.sin(t * 5) * 0.45;
+  const flash = Math.sin(t * 14) > 0;
+  const alertOn = t >= 10 && t < 27;
+  beaconMat.emissiveIntensity = alertOn && flash ? 2.4 : 0;
+  beaconLight.intensity = alertOn && flash ? 16 : 0;
+
+  // Van lights & movement
+  const vanDriving = t >= 17 && t < 27;
+  vanLightRed.emissiveIntensity = vanDriving && flash ? 2.5 : 0.1;
+  vanLightBlue.emissiveIntensity = vanDriving && !flash ? 2.5 : 0.1;
+
+  const stopPoint = new THREE.Vector3(3.2, 0, 14);
+  if (t < 17) {
+    vanGroup.position.copy(VAN_HOME);
+    vanGroup.rotation.y = 0;
+  } else if (t < 22) {
+    const f = (t - 17) / 5;
+    vanGroup.position.copy(lerpVec(VAN_HOME, stopPoint, f));
+    vanGroup.rotation.y = 0;
+  } else if (t < 23.5) {
+    vanGroup.position.copy(stopPoint);
+  } else if (t < 27) {
+    const f = (t - 23.5) / 3.5;
+    vanGroup.position.copy(lerpVec(stopPoint, VAN_HOME, f));
+    vanGroup.rotation.y = Math.PI;
+  } else {
+    vanGroup.position.copy(VAN_HOME);
+    vanGroup.rotation.y = 0;
+  }
+
+  // Gate swings open when van approaches NGO (t: 24..28)
+  const gateOpen = t >= 24 && t < 28 ? Math.sin(((t - 24) / 4) * Math.PI) * 1.35 : 0;
+  gateLeafNorth.rotation.y = -gateOpen;
+  gateLeafSouth.rotation.y = gateOpen;
+
+  // Dog location across stages
+  if (t < 22.8) {
+    injuredDog.visible = true;
+    injuredDog.position.copy(DOG_ROAD_POS);
+  } else if (t < 27) {
+    injuredDog.visible = false; // inside rescue van
+  } else if (t < 30) {
+    injuredDog.visible = true;
+    injuredDog.position.set(-35.5, 3.35, -30.8); // on emergency treatment table
+    if (roofMode === 'on') setRoofMode('lift');
+  } else {
+    injuredDog.visible = true;
+    injuredDog.position.set(-28, 0.1, 4.5); // resting in feeding area
+  }
+}
+
+/* ============================================================================
+   14. URL QUERY PARAMETERS (?view=, ?night=1, ?roof=lift, ?cut=1, ?labels=1, ?dims=1)
+   ============================================================================ */
+const params = new URLSearchParams(window.location.search);
+if (params.get('night') === '1') setNight(true);
+if (params.get('roof') === 'lift' || params.get('roof') === 'off') setRoofMode(params.get('roof'));
+if (params.get('cut') === '1') {
+  document.getElementById('t-cut').checked = true;
+  cutawayWalls.forEach(w => { w.visible = false; });
+}
+if (params.get('labels') === '1') {
+  document.getElementById('t-labels').checked = true;
+  hotspotsEl.classList.add('show-labels');
+}
+if (params.get('dims') === '1') {
+  document.getElementById('t-dims').checked = true;
+  dimElements.forEach(d => { d.el.hidden = false; });
+}
+const reqView = params.get('view');
+if (reqView && VIEWS[reqView]) flyTo(reqView);
+
+/* ============================================================================
+   15. ANIMATION LOOP & RESIZE
+   ============================================================================ */
+const clock = new THREE.Clock();
+const projVec = new THREE.Vector3();
+
+function updateHotspotPositions() {
+  const w = stage.clientWidth;
+  const h = stage.clientHeight;
+  const allPins = [...pinElements, ...dimElements];
+  for (let i = 0; i < allPins.length; i++) {
+    const item = allPins[i];
+    if (item.el.hidden) continue;
+    projVec.copy(item.vec).project(camera);
+    if (projVec.z > 1) {
+      item.el.style.opacity = '0';
+      continue;
+    }
+    const sx = (projVec.x * 0.5 + 0.5) * w;
+    const sy = (-projVec.y * 0.5 + 0.5) * h;
+    item.el.style.opacity = '1';
+    item.el.style.left = `${sx}px`;
+    item.el.style.top = `${sy}px`;
+  }
+}
+
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const elapsed = clock.getElapsedTime();
+
+  // Smooth roof lift interpolation
+  roofGroup.position.y += (roofTargetY - roofGroup.position.y) * Math.min(1, dt * 7);
+
+  // Playground ambient motion (seesaw & chasing puppy)
+  seesawPivot.rotation.z = Math.sin(elapsed * 2.2) * 0.24;
+  const ballAng = elapsed * 1.4;
+  ballMesh.position.set(-22 + Math.cos(ballAng) * 5.5, 0.6, 31 + Math.sin(ballAng) * 4.2);
+  const pupAng = ballAng - 0.55;
+  chasePup.position.set(-22 + Math.cos(pupAng) * 5.5, 0, 31 + Math.sin(pupAng) * 4.2);
+  chasePup.rotation.y = -pupAng - Math.PI / 2;
+
+  // Camera flight tween
+  if (camAnim) {
+    camAnim.t += dt * 1.6;
+    const ease = 1 - Math.pow(1 - Math.min(camAnim.t, 1), 3);
+    camera.position.lerpVectors(camAnim.fromPos, camAnim.toPos, ease);
+    controls.target.lerpVectors(camAnim.fromTgt, camAnim.toTgt, ease);
+    if (camAnim.t >= 1) camAnim = null;
+  }
+
+  // Demo timeline playback
+  if (demoActive && demoPlaying) {
+    demoTime += dt;
+    if (demoTime > 33) demoTime = 0;
+    updateDemo(demoTime);
+  }
+
+  controls.update();
+  updateHotspotPositions();
+  renderer.render(scene, camera);
+}
+
+window.addEventListener('resize', () => {
+  const w = stage.clientWidth;
+  const h = stage.clientHeight;
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h);
+});
+
+// Start rendering and fade out loader
+renderer.render(scene, camera);
+loaderEl.classList.add('done');
+animate();
+</script>
+</body>
+</html>
